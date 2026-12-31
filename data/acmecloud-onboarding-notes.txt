@@ -1,0 +1,82 @@
+AcmeCloud Platform - Engineering Onboarding Notes
+Last Updated: 2026-12-01
+Audience: New backend, platform, and AI engineers joining the DocMind / AcmeCloud team.
+
+1. Welcome & Platform Overview
+------------------------------
+Welcome to AcmeCloud Platform! Our core knowledge engine is the DocMind RAG Backend
+(Java 21, Spring Boot 4.2.1, Spring AI 2.1.1, PostgreSQL 17 with pgvector).
+DocMind ingests internal architecture guides, security policies, runbooks, and service
+catalogs so engineers can query verified documentation using semantic search and
+grounded Retrieval-Augmented Generation (RAG).
+
+Base Local API URL: http://localhost:8081/docmind/api/v1
+Swagger UI (dev):   http://localhost:8081/docmind/api/v1/swagger-ui.html
+PostgreSQL (dev):   localhost:5434 / database: docminddb
+
+2. Local Development Setup Checklist
+------------------------------------
+[ ] Install JDK 21 (Temurin or Corretto 21.x) and verify `java -version`.
+[ ] Install Apache Maven 3.9+ and verify `mvn -version`.
+[ ] Install Docker Desktop (or Podman) for PostgreSQL 17 + pgvector and Testcontainers.
+[ ] Copy `.env.example` to `.env` and populate DB credentials and `OPENAI_API_KEY`.
+[ ] Start local Postgres + pgvector with `docker compose up -d`.
+[ ] Confirm `init.sql` enabled extensions: vector, hstore, uuid-ossp, pg_trgm.
+[ ] Run `mvn spring-boot:run` and confirm `/actuator/health` returns `{"status":"UP"}`.
+[ ] Run `mvn test` to verify all unit, WebMvc slice, and Testcontainers tests pass.
+[ ] Import Postman collections from `api-collection/` and upload samples from `data/`.
+[ ] Bookmark the interactive documentation portal at `docs/index.html`.
+
+Note for Windows developers:
+Windows JVMs sometimes send the legacy timezone alias `Asia/Calcutta`, which
+PostgreSQL 17 rejects. `DocMindBackend.java` automatically normalizes this to
+`Asia/Kolkata`, and Maven Surefire runs tests with `-Duser.timezone=UTC`.
+
+3. First-Week Engineering Tasks
+-------------------------------
+- Day 1: Complete local setup and pass `mvn test`.
+- Day 2: Upload the 5 AcmeCloud sample files in `data/` using Postman or `curl`.
+- Day 3: Test semantic search (`POST /documents/search`) and compare similarity scores
+  across PDF, DOCX, TXT, MD, and CSV chunks.
+- Day 4: Run a multi-turn RAG conversation (`POST /chat/ask` and `POST /chat/stream`)
+  and inspect citation snippets in `GET /chat/conversations/{conversationId}`.
+- Day 5: Shadow one rotation check with the Platform On-Call engineer and review the
+  15-minute SEV-1 incident response playbook in `acmecloud-security-policy.docx`.
+
+4. Team Contacts & Ownership (Placeholder Addresses)
+----------------------------------------------------
+- Platform Engineering & On-Call: platform-oncall@acmecloud.example.com
+- Security & Compliance (SOC 2):  security@acmecloud.example.com
+- AI / RAG Platform Team:         ai-platform@acmecloud.example.com
+- Developer Experience & Docs:    docs-help@acmecloud.example.com
+- Identity & Access Management:   iam-team@acmecloud.example.com
+
+5. Incident Escalation Steps
+----------------------------
+Step 1 - Triage (0-5 minutes):
+  Check `/actuator/health`, `X-Trace-Id` in `ApiErrorResponse`, and recent deployments.
+  Verify OpenAI embedding/chat API reachability and PostgreSQL connection pool health.
+
+Step 2 - Declare & Notify (5-15 minutes):
+  For SEV-1 outages impacting the 99.95% uptime SLA, notify
+  platform-oncall@acmecloud.example.com and security@acmecloud.example.com immediately.
+  The SEV-1 acknowledgement SLA is 15 minutes, 24x7.
+
+Step 3 - Mitigate & Recover:
+  If vector indexing fails mid-upload, DocMind automatically cleans up partial chunks
+  and marks the document status as `FAILED`. Re-upload or call
+  `POST /documents/{documentId}/reindex` once the downstream issue is resolved.
+  For regional outages in `us-east-1`, execute active-active failover to `eu-central-1`.
+
+Step 4 - Post-Incident Review (within 48 hours):
+  Document root cause, timeline (UTC), trace IDs, and preventive actions.
+  Retain incident records and audit logs for 7 years per SOC 2 Type II policy.
+
+6. Coding & PR Conventions
+--------------------------
+- Keep secrets strictly out of Git; never commit `.env` or API keys.
+- Use parameterized SQL exclusively for any `JdbcTemplate` queries against `vector_store`.
+- Never hold `@Transactional` locks across external OpenAI or VectorStore network calls.
+- Always document new REST endpoints with `@Tag`, `@Operation`, `@Parameter`, and
+  `@ApiResponses` referencing `ApiErrorResponse`.
+- Every new endpoint requires corresponding `@WebMvcTest` coverage in `src/test/`.

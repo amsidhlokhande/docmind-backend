@@ -1,0 +1,191 @@
+{
+  "info": {
+    "name": "DocMind - Health & Docs",
+    "description": "Postman v2.1.0 collection for Spring Boot Actuator endpoints (health, info, metrics) and Springdoc OpenAPI / Swagger UI endpoints.\n\n**Base URL:** `{{baseUrl}}` (default `http://localhost:8081/docmind/api/v1`)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Actuator Health",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "const body = pm.response.json();",
+              "pm.test('Health status is UP', function () {",
+              "    pm.expect(body).to.have.property('status', 'UP');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/actuator/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "actuator",
+            "health"
+          ]
+        },
+        "description": "Checks application and component health (DB connectivity details shown in `dev` profile or when authorized in `prod`)."
+      },
+      "response": []
+    },
+    {
+      "name": "Actuator Info",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Response is JSON object', function () {",
+              "    pm.expect(pm.response.json()).to.be.an('object');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/actuator/info",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "actuator",
+            "info"
+          ]
+        },
+        "description": "Returns exposed application info metadata."
+      },
+      "response": []
+    },
+    {
+      "name": "Actuator Metrics",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "const body = pm.response.json();",
+              "pm.test('Returns list of metric names', function () {",
+              "    pm.expect(body).to.have.property('names').that.is.an('array').with.length.above(0);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/actuator/metrics",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "actuator",
+            "metrics"
+          ]
+        },
+        "description": "Lists available Micrometer metric names (JVM, HTTP, HikariCP, Spring AI observations, etc.)."
+      },
+      "response": []
+    },
+    {
+      "name": "OpenAPI 3 JSON Specification",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "const body = pm.response.json();",
+              "pm.test('Valid OpenAPI 3 document with paths', function () {",
+              "    pm.expect(body).to.have.property('openapi').that.is.a('string');",
+              "    pm.expect(body).to.have.property('info').that.is.an('object');",
+              "    pm.expect(body).to.have.property('paths').that.is.an('object');",
+              "    pm.expect(body.paths).to.have.property('/documents');",
+              "    pm.expect(body.paths).to.have.property('/chat/ask');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/v3/api-docs",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v3",
+            "api-docs"
+          ]
+        },
+        "description": "Fetches the generated OpenAPI 3 JSON specification (disabled in `prod` profile)."
+      },
+      "response": []
+    },
+    {
+      "name": "Swagger UI HTML",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 OK (after redirect)', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Returns HTML content', function () {",
+              "    const ct = pm.response.headers.get('Content-Type') || '';",
+              "    pm.expect(ct).to.include('text/html');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/swagger-ui.html",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "swagger-ui.html"
+          ]
+        },
+        "description": "Opens the Swagger UI entry point (redirects to `/swagger-ui/index.html`; disabled in `prod` profile)."
+      },
+      "response": []
+    }
+  ]
+}

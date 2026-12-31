@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DocMind Backend — Developer Documentation Portal</title>
+  <meta name="description" content="Zero-to-hero developer documentation for DocMind Backend: Java 21, Spring Boot 4.2.1, Spring AI 2.1.1, PostgreSQL 17 + pgvector RAG API." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236366f1'/%3E%3Cstop offset='1' stop-color='%2322d3ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='36' height='36' rx='9' fill='url(%23g)'/%3E%3Cpath d='M10 11h10l6 6v8a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V13a2 2 0 0 1 2-2z' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linejoin='round'/%3E%3Ccircle cx='18' cy='20' r='3' fill='%23fff'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body id="top">
+  <div class="reading-progress" id="readingProgress" aria-hidden="true"></div>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="icon-btn menu-toggle" id="menuToggle" aria-label="Toggle navigation menu" aria-expanded="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <a class="brand" href="#overview">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <circle cx="11.5" cy="14.5" r="2.2"/>
+            <path d="m13.2 16.2 2.3 2.3"/>
+          </svg>
+        </span>
+        <span>DocMind Backend</span>
+        <span class="brand-tag">v1.0.0</span>
+      </a>
+    </div>
+
+    <nav class="topbar-nav" aria-label="Quick navigation">
+      <a class="topbar-link" href="#architecture">Architecture</a>
+      <a class="topbar-link" href="#quickstart">Quick Start</a>
+      <a class="topbar-link" href="#api-reference">API Reference</a>
+      <a class="topbar-link" href="#security">Security</a>
+      <a class="topbar-link" href="#testing">Testing</a>
+    </nav>
+
+    <div class="topbar-actions">
+      <a class="icon-btn" href="http://localhost:8081/docmind/api/v1/swagger-ui.html" target="_blank" rel="noopener" title="Open local Swagger UI">
+        <span>Swagger UI</span>
+      </a>
+      <button class="icon-btn" id="themeToggle" aria-label="Toggle color theme">
+        <svg id="themeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
+        <span id="themeLabel">Light</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <div class="layout">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Documentation navigation">
+      <div class="search-box">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input class="search-input" id="sidebarSearch" type="search" placeholder="Filter docs &amp; APIs..." aria-label="Filter documentation and endpoints" />
+        <button class="search-clear" id="searchClear" aria-label="Clear search">&times;</button>
+      </div>
+      <div class="search-meta" id="searchMeta">Press <span class="kbd">/</span> or <span class="kbd">Ctrl+K</span> to search</div>
+
+      <div class="nav-group">
+        <div class="nav-group-label">Getting Started</div>
+        <a class="nav-link active" href="#overview" data-section="overview" data-keywords="hero intro stack overview">Overview</a>
+        <a class="nav-link" href="#architecture" data-section="architecture" data-keywords="svg diagram flow etl rag sse pipeline">Architecture &amp; RAG Flows</a>
+        <a class="nav-link" href="#structure" data-section="structure" data-keywords="files folders package tree layers">Project Structure</a>
+        <a class="nav-link" href="#quickstart" data-section="quickstart" data-keywords="docker env maven swagger run debug setup">Quick Start Guide</a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label">API &amp; Storage</div>
+        <a class="nav-link" href="#api-reference" data-section="api-reference" data-keywords="rest endpoints documents chat actuator swagger curl">
+          <span>API Reference</span>
+          <span class="nav-count">21</span>
+        </a>
+        <a class="nav-link" href="#data-model" data-section="data-model" data-keywords="postgres pgvector schema tables indexes metadata">Data Model &amp; Vectors</a>
+        <a class="nav-link" href="#configuration" data-section="configuration" data-keywords="yaml profile env dev prod cors rag openai">Configuration &amp; Profiles</a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label">Hardening &amp; Operations</div>
+        <a class="nav-link" href="#security" data-section="security" data-keywords="tika sha256 traversal sql injection cors prompt injection">Security Architecture</a>
+        <a class="nav-link" href="#errors" data-section="errors" data-keywords="error code traceid exception handler 400 404 409 413 415 502">
+          <span>Error Codes</span>
+          <span class="nav-count">14</span>
+        </a>
+        <a class="nav-link" href="#testing" data-section="testing" data-keywords="postman sample data acmecloud junit testcontainers e2e">E2E Testing Guide</a>
+        <a class="nav-link" href="#faq" data-section="faq" data-keywords="troubleshooting timezone calcutta port 5434 8081 demo_key">Troubleshooting FAQ</a>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+      <div class="content">
+
+        <!-- 1. HERO & OVERVIEW -->
+        <section class="hero" id="overview">
+          <div class="hero-bg" aria-hidden="true"></div>
+          <div class="hero-orb hero-orb-1" aria-hidden="true"></div>
+          <div class="hero-orb hero-orb-2" aria-hidden="true"></div>
+          <div class="hero-inner">
+            <div class="eyebrow">
+              <span class="pulse-dot" aria-hidden="true"></span>
+              Production-Grade Retrieval-Augmented Generation Backend
+            </div>
+            <h1>Build grounded AI answers with <span class="gradient-text">DocMind Backend</span></h1>
+            <p class="hero-lead">
+              A security-hardened Spring Boot REST API that ingests PDF, DOCX, TXT, Markdown, and CSV documents,
+              generates vector embeddings into PostgreSQL <code>pgvector</code> (HNSW), and answers user questions
+              with prompt-injection-resistant grounding, real-time SSE streaming, and verifiable source citations.
+            </p>
+            <div class="badge-row">
+              <span class="stack-badge">Java 21</span>
+              <span class="stack-badge">Spring Boot 4.2.1</span>
+              <span class="stack-badge">Spring AI 2.1.1</span>
+              <span class="stack-badge">PostgreSQL 17 + pgvector</span>
+              <span class="stack-badge">Springdoc OpenAPI 3.3.1</span>
+              <span class="stack-badge">Apache Tika 4.0.0</span>
+              <span class="stack-badge">Jackson 3</span>
+              <span class="stack-badge">Testcontainers 2.0.5</span>
+            </div>
+            <div class="cta-row">
+              <a class="btn btn-primary" href="#quickstart">Quick Start (5 min)</a>
+              <a class="btn btn-secondary" href="#api-reference">Explore API Reference</a>
+              <a class="btn btn-secondary" href="http://localhost:8081/docmind/api/v1/swagger-ui.html" target="_blank" rel="noopener">Open Swagger UI</a>
+            </div>
+            <div class="stat-grid">
+              <div class="stat-card">
+                <div class="stat-value">16</div>
+                <div class="stat-label">Core REST Endpoints (10 Docs + 6 Chat)</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-value">5</div>
+                <div class="stat-label">Validated File Formats (PDF/DOCX/TXT/MD/CSV)</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-value">1536</div>
+                <div class="stat-label">Embedding Dimensions (HNSW Cosine)</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-value">14</div>
+                <div class="stat-label">Canonical Error Codes w/ X-Trace-Id</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-value">51</div>
+                <div class="stat-label">Automated Unit, Slice &amp; Testcontainers Tests</div>
+              </div>
+            </div>
+
+            <div class="card-grid" style="margin-top: 26px;">
+              <div class="card">
+                <div class="card-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                </div>
+                <h4>Who Is This For?</h4>
+                <p>Engineers integrating RAG document ingestion, semantic search, or grounded chat UIs—even if you are completely new to Spring AI or pgvector.</p>
+              </div>
+              <div class="card">
+                <div class="card-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                </div>
+                <h4>Base URL &amp; Context Path</h4>
+                <p>All routes live under <code>/docmind/api/v1</code>. Default local URL is <code>http://localhost:8081/docmind/api/v1</code>.</p>
+              </div>
+              <div class="card">
+                <div class="card-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>
+                </div>
+                <h4>No Flyway Required</h4>
+                <p>Dev auto-manages schema via Hibernate <code>ddl-auto: update</code> + pgvector <code>initialize-schema: true</code>; prod strictly enforces <code>validate</code>.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. ARCHITECTURE & ANIMATED FLOW DIAGRAMS -->
+        <section class="doc-section reveal" id="architecture">
+          <div class="section-header">
+            <div class="section-kicker">Architecture &amp; Data Flow</div>
+            <h2>How DocMind Works Under the Hood</h2>
+            <p class="section-desc">Three clean visual blueprints trace every request from client upload through vector indexing to prompt-injection-safe streaming answers.</p>
+          </div>
+
+          <!-- Diagram A: System Architecture -->
+          <div class="diagram-card">
+            <div class="diagram-head">
+              <div class="diagram-title">A. System Architecture — Layered Spring Boot &amp; AI Stack</div>
+              <span class="tag-pill">Animated Data Flow</span>
+            </div>
+            <div class="diagram-wrap">
+              <svg viewBox="0 0 920 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="DocMind system architecture diagram">
+                <defs>
+                  <marker id="arrowCyan" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 0 L 10 5 L 0 10 z" fill="#22d3ee"/>
+                  </marker>
+                  <marker id="arrowIndigo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 0 L 10 5 L 0 10 z" fill="#818cf8"/>
+                  </marker>
+                  <marker id="arrowEmerald" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 0 L 10 5 L 0 10 z" fill="#34d399"/>
+                  </marker>
+                </defs>
+                <!-- Client -->
+                <g class="svg-node">
+                  <rect x="20" y="92" width="140" height="86" rx="12" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
+                  <text x="90" y="122" fill="#f8fafc" text-anchor="middle" font-size="13" font-weight="700">Clients</text>
+                  <text x="90" y="142" fill="#94a3b8" text-anchor="middle" font-size="11">Web UI / Postman</text>
+                  <text x="90" y="158" fill="#94a3b8" text-anchor="middle" font-size="11">cURL / Swagger UI</text>
+                </g>
+                <!-- Controllers -->
+                <g class="svg-node">
+                  <rect x="220" y="34" width="190" height="202" rx="14" fill="#172033" stroke="#6366f1" stroke-width="1.6"/>
+                  <text x="315" y="58" fill="#818cf8" text-anchor="middle" font-size="11" font-weight="700">WEB / REST LAYER</text>
+                  <rect x="236" y="72" width="158" height="46" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2"/>
+                  <text x="315" y="92" fill="#f8fafc" text-anchor="middle" font-size="12" font-weight="600">DocumentController</text>
+                  <text x="315" y="108" fill="#94a3b8" text-anchor="middle" font-size="10.5">/documents (10 routes)</text>
+                  <rect x="236" y="128" width="158" height="46" rx="8" fill="#0f172a" stroke="#10b981" stroke-width="1.2"/>
+                  <text x="315" y="148" fill="#f8fafc" text-anchor="middle" font-size="12" font-weight="600">ChatController</text>
+                  <text x="315" y="164" fill="#94a3b8" text-anchor="middle" font-size="10.5">/chat (6 routes + SSE)</text>
+                  <rect x="236" y="184" width="158" height="38" rx="8" fill="#0f172a" stroke="#f59e0b" stroke-width="1.2"/>
+                  <text x="315" y="207" fill="#fbbf24" text-anchor="middle" font-size="10.5" font-weight="600">GlobalExceptionHandler · CORS</text>
+                </g>
+                <!-- Services -->
+                <g class="svg-node">
+                  <rect x="470" y="34" width="205" height="202" rx="14" fill="#172033" stroke="#22d3ee" stroke-width="1.6"/>
+                  <text x="572" y="58" fill="#22d3ee" text-anchor="middle" font-size="11" font-weight="700">SERVICE &amp; ETL LAYER</text>
+                  <rect x="486" y="72" width="173" height="50" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2"/>
+                  <text x="572" y="93" fill="#f8fafc" text-anchor="middle" font-size="12" font-weight="600">DocumentServiceImpl</text>
+                  <text x="572" y="110" fill="#94a3b8" text-anchor="middle" font-size="10.5">Parsers · Splitter · JdbcTemplate</text>
+                  <rect x="486" y="132" width="173" height="50" rx="8" fill="#0f172a" stroke="#10b981" stroke-width="1.2"/>
+                  <text x="572" y="153" fill="#f8fafc" text-anchor="middle" font-size="12" font-weight="600">ChatServiceImpl</text>
+                  <text x="572" y="170" fill="#94a3b8" text-anchor="middle" font-size="10.5">Guardrails · History · Flux SSE</text>
+                  <rect x="486" y="192" width="173" height="30" rx="8" fill="#0f172a" stroke="#a855f7" stroke-width="1.2"/>
+                  <text x="572" y="211" fill="#c084fc" text-anchor="middle" font-size="10.5" font-weight="600">FileValidationUtil (Tika + SHA-256)</text>
+                </g>
+                <!-- Data / External -->
+                <g class="svg-node">
+                  <rect x="735" y="26" width="165" height="68" rx="12" fill="#0f2922" stroke="#10b981" stroke-width="1.5"/>
+                  <text x="817" y="53" fill="#34d399" text-anchor="middle" font-size="12.5" font-weight="700">OpenAI API</text>
+                  <text x="817" y="71" fill="#94a3b8" text-anchor="middle" font-size="10.5">gpt-4o-mini</text>
+                  <text x="817" y="85" fill="#94a3b8" text-anchor="middle" font-size="10.5">text-embedding-3-small</text>
+                </g>
+                <g class="svg-node">
+                  <rect x="735" y="108" width="165" height="68" rx="12" fill="#172554" stroke="#38bdf8" stroke-width="1.5"/>
+                  <text x="817" y="135" fill="#38bdf8" text-anchor="middle" font-size="12.5" font-weight="700">PgVector Store</text>
+                  <text x="817" y="153" fill="#94a3b8" text-anchor="middle" font-size="10.5">vector_store (HNSW)</text>
+                  <text x="817" y="167" fill="#94a3b8" text-anchor="middle" font-size="10.5">1536 dims · Cosine</text>
+                </g>
+                <g class="svg-node">
+                  <rect x="735" y="190" width="165" height="62" rx="12" fill="#1e1b4b" stroke="#818cf8" stroke-width="1.5"/>
+                  <text x="817" y="216" fill="#a5b4fc" text-anchor="middle" font-size="12.5" font-weight="700">PostgreSQL 17</text>
+                  <text x="817" y="234" fill="#94a3b8" text-anchor="middle" font-size="10.5">documents · chat_messages</text>
+                </g>
+                <!-- Animated connectors -->
+                <path class="flow-line" d="M 160 135 L 218 135" stroke="#22d3ee" stroke-width="2" fill="none" marker-end="url(#arrowCyan)"/>
+                <path class="flow-line" d="M 410 95 L 484 95" stroke="#22d3ee" stroke-width="2" fill="none" marker-end="url(#arrowCyan)"/>
+                <path class="flow-line" d="M 410 155 L 484 155" stroke="#34d399" stroke-width="2" fill="none" marker-end="url(#arrowEmerald)"/>
+                <path class="flow-line" d="M 675 72 L 733 60" stroke="#34d399" stroke-width="2" fill="none" marker-end="url(#arrowEmerald)"/>
+                <path class="flow-line" d="M 675 135 L 733 142" stroke="#22d3ee" stroke-width="2" fill="none" marker-end="url(#arrowCyan)"/>
+                <path class="flow-line-slow" d="M 675 198 L 733 220" stroke="#818cf8" stroke-width="2" fill="none" marker-end="url(#arrowIndigo)"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Diagram B: Ingestion ETL Pipeline -->
+          <div class="diagram-card">
+            <div class="diagram-head">
+              <div class="diagram-title">B. Document Ingestion ETL Pipeline (POST /documents)</div>
+              <span class="tag-pill">Fail-Safe Cleanup</span>
+            </div>
+            <div class="diagram-wrap">
+              <svg viewBox="0 0 920 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Document ingestion ETL pipeline">
+                <defs>
+                  <marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M 0 0 L 10 5 L 0 10 z" fill="#22d3ee"/>
+                  </marker>
+                </defs>
+                <g class="svg-node"><rect x="10" y="34" width="110" height="72" rx="10" fill="#172033" stroke="#38bdf8" stroke-width="1.4"/><text x="65" y="64" fill="#f8fafc" text-anchor="middle" font-size="11.5" font-weight="700">1. Upload</text><text x="65" y="82" fill="#94a3b8" text-anchor="middle" font-size="10">Max 25 MB</text><text x="65" y="96" fill="#94a3b8" text-anchor="middle" font-size="10">Batch &le; 10</text></g>
+                <g class="svg-node"><rect x="142" y="34" width="118" height="72" rx="10" fill="#172033" stroke="#a855f7" stroke-width="1.4"/><text x="201" y="64" fill="#f8fafc" text-anchor="middle" font-size="11.5" font-weight="700">2. Validate</text><text x="201" y="82" fill="#94a3b8" text-anchor="middle" font-size="10">Tika Magic Bytes</text><text x="201" y="96" fill="#94a3b8" text-anchor="middle" font-size="10">DOCX ZIP Guard</text></g>
+                <g class="svg-node"><rect x="282" y="34" width="110" height="72" rx="10" fill="#172033" stroke="#f59e0b" stroke-width="1.4"/><text x="337" y="64" fill="#f8fafc" text-anchor="middle" font-size="11.5" font-weight="700">3. Dedupe</text><text x="337" y="82" fill="#94a3b8" text-anchor="middle" font-size="10">Stream SHA-256</text><text x="337" y="96" fill="#94a3b8" text-anchor="middle" font-size="10">409 on Duplicate</text></g>
+                <g class="svg-node"><rect x="414" y="34" width="118" height="72" rx="10" fill="#172033" stroke="#38bdf8" stroke-width="1.4"/><text x="473" y="64" fill="#f8fafc" text-anchor="middle" font-size="11.5" font-weight="700">4. Parse</text><text x="473" y="82" fill="#94a3b8" text-anchor="middle" font-size="10">PDF · DOCX · TXT</text><text x="473" y="96" fill="#94a3b8" text-anchor="middle" font-size="10">MD · RFC-4180 CSV</text></g>
+                <g class="svg-node"><rect x="554" y="34" width="112" height="72" rx="10" fill="#172033" stroke="#818cf8" stroke-width="1.4"/><text x="610" y="64" fill="#f8fafc" text-anchor="middle" font-size="11.5" font-weight="700">5. Split</text><text x="610" y="82" fill="#94a3b8" text-anchor="middle" font-size="10">TokenTextSplitter</text><text x="610" y="96" fill="#94a3b8" text-anchor="middle" font-size="10">500 / 50 overlap</text></g>
+                <g class="svg-node"><rect x="688" y="34" width="104" height="72" rx="10" fill="#0f2922" stroke="#10b981" stroke-width="1.4"/><text x="740" y="64" fill="#34d399" text-anchor="middle" font-size="11.5" font-weight="700">6. Embed</text><text x="740" y="82" fill="#94a3b8" text-anchor="middle" font-size="10">OpenAI 1536d</text><text x="740" y="96" fill="#94a3b8" text-anchor="middle" font-size="10">+ Metadata</text></g>
+                <g class="svg-node"><rect x="814" y="34" width="96" height="72" rx="10" fill="#172554" stroke="#22d3ee" stroke-width="1.4"/><text x="862" y="64" fill="#22d3ee" text-anchor="middle" font-size="11.5" font-weight="700">7. Index</text><text x="862" y="82" fill="#94a3b8" text-anchor="middle" font-size="10">PgVector HNSW</text><text x="862" y="96" fill="#94a3b8" text-anchor="middle" font-size="10">INDEXED</text></g>
+                <path class="flow-line" d="M 120 70 L 140 70" stroke="#22d3ee" stroke-width="2" marker-end="url(#arr2)"/>
+                <path class="flow-line" d="M 260 70 L 280 70" stroke="#22d3ee" stroke-width="2" marker-end="url(#arr2)"/>
+                <path class="flow-line" d="M 392 70 L 412 70" stroke="#22d3ee" stroke-width="2" marker-end="url(#arr2)"/>
+                <path class="flow-line" d="M 532 70 L 552 70" stroke="#22d3ee" stroke-width="2" marker-end="url(#arr2)"/>
+                <path class="flow-line" d="M 666 70 L 686 70" stroke="#22d3ee" stroke-width="2" marker-end="url(#arr2)"/>
+                <path class="flow-line" d="M 792 70 L 812 70" stroke="#22d3ee" stroke-width="2" marker-end="url(#arr2)"/>
+              </svg>
+            </div>
+            <p class="section-desc" style="font-size: 12.8px; margin-top: 8px;">
+              <strong>Consistency guarantee:</strong> No DB transaction is held across the external OpenAI embedding call. If <code>vectorStore.add()</code> fails,
+              best-effort cleanup removes any partial chunks, marks <code>documents.status = FAILED</code> with a sanitized error message, and returns HTTP <code>502</code>.
+            </p>
+          </div>
+
+          <!-- Diagram C: Interactive RAG Step Highlighter -->
+          <div class="diagram-card" id="ragDiagram">
+            <div class="diagram-head">
+              <div class="diagram-title">C. Interactive RAG Query &amp; SSE Streaming Flow</div>
+              <div class="pipeline-controls">
+                <button class="chip-btn" id="ragPrev" type="button">&larr; Prev</button>
+                <button class="chip-btn" id="ragPlay" type="button">Auto Play</button>
+                <button class="chip-btn" id="ragNext" type="button">Next &rarr;</button>
+              </div>
+            </div>
+            <div class="diagram-wrap">
+              <svg viewBox="0 0 920 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interactive RAG query flow">
+                <defs>
+                  <marker id="arr3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M 0 0 L 10 5 L 0 10 z" fill="#34d399"/>
+                  </marker>
+                </defs>
+                <g class="svg-node" data-step="0"><rect x="10" y="34" width="132" height="72" rx="10" fill="#172033" stroke="#6366f1" stroke-width="1.5"/><text x="76" y="64" fill="#f8fafc" text-anchor="middle" font-size="11.5" font-weight="700">1. Question</text><text x="76" y="82" fill="#94a3b8" text-anchor="middle" font-size="10">/ask or /stream</text><text x="76" y="96" fill="#94a3b8" text-anchor="middle" font-size="10">@Valid ChatRequest</text></g>
+                <g class="svg-node" data-step="1"><rect x="164" y="34" width="132" height="72" rx="10" fill="#172033" stroke="#818cf8" stroke-width="1.5"/><text x="230" y="64" fill="#f8fafc" text-anchor="middle" font-size="11.5" font-weight="700">2. History</text><text x="230" y="82" fill="#94a3b8" text-anchor="middle" font-size="10">Last 10 messages</text><text x="230" y="96" fill="#94a3b8" text-anchor="middle" font-size="10">Skip SYSTEM rows</text></g>
+                <g class="svg-node" data-step="2"><rect x="318" y="34" width="132" height="72" rx="10" fill="#172554" stroke="#38bdf8" stroke-width="1.5"/><text x="384" y="64" fill="#38bdf8" text-anchor="middle" font-size="11.5" font-weight="700">3. Vector Search</text><text x="384" y="82" fill="#94a3b8" text-anchor="middle" font-size="10">Cosine HNSW</text><text x="384" y="96" fill="#94a3b8" text-anchor="middle" font-size="10">documentIds filter</text></g>
+                <g class="svg-node" data-step="3"><rect x="472" y="34" width="132" height="72" rx="10" fill="#2a1d14" stroke="#f59e0b" stroke-width="1.5"/><text x="538" y="64" fill="#fbbf24" text-anchor="middle" font-size="11.5" font-weight="700">4. Guardrails</text><text x="538" y="82" fill="#94a3b8" text-anchor="middle" font-size="10">&lt;context&gt; Sandbox</text><text x="538" y="96" fill="#94a3b8" text-anchor="middle" font-size="10">Tag Neutralization</text></g>
+                <g class="svg-node" data-step="4"><rect x="626" y="34" width="132" height="72" rx="10" fill="#0f2922" stroke="#10b981" stroke-width="1.5"/><text x="692" y="64" fill="#34d399" text-anchor="middle" font-size="11.5" font-weight="700">5. LLM Call</text><text x="692" y="82" fill="#94a3b8" text-anchor="middle" font-size="10">gpt-4o-mini</text><text x="692" y="96" fill="#94a3b8" text-anchor="middle" font-size="10">JSON or Flux SSE</text></g>
+                <g class="svg-node" data-step="5"><rect x="780" y="34" width="130" height="72" rx="10" fill="#1e1b4b" stroke="#22d3ee" stroke-width="1.5"/><text x="845" y="64" fill="#22d3ee" text-anchor="middle" font-size="11.5" font-weight="700">6. Persist &amp; Cite</text><text x="845" y="82" fill="#94a3b8" text-anchor="middle" font-size="10">chat_messages</text><text x="845" y="96" fill="#94a3b8" text-anchor="middle" font-size="10">SourceCitation[]</text></g>
+                <path class="flow-line" d="M 142 70 L 162 70" stroke="#34d399" stroke-width="2" marker-end="url(#arr3)"/>
+                <path class="flow-line" d="M 296 70 L 316 70" stroke="#34d399" stroke-width="2" marker-end="url(#arr3)"/>
+                <path class="flow-line" d="M 450 70 L 470 70" stroke="#34d399" stroke-width="2" marker-end="url(#arr3)"/>
+                <path class="flow-line" d="M 604 70 L 624 70" stroke="#34d399" stroke-width="2" marker-end="url(#arr3)"/>
+                <path class="flow-line" d="M 758 70 L 778 70" stroke="#34d399" stroke-width="2" marker-end="url(#arr3)"/>
+              </svg>
+            </div>
+            <div class="step-detail" aria-live="polite">
+              <div class="step-num" id="ragStepNum">1</div>
+              <div>
+                <h4 id="ragStepTitle">User Question Arrives</h4>
+                <p id="ragStepDesc">Click any step above or press Auto Play to trace the end-to-end RAG request lifecycle.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. PROJECT STRUCTURE -->
+        <section class="doc-section reveal" id="structure">
+          <div class="section-header">
+            <div class="section-kicker">Codebase Map</div>
+            <h2>Project Structure &amp; Layer Responsibilities</h2>
+            <p class="section-desc">Clean hexagonal-style Spring Boot package layout under <code>com.amsidh.mvc</code> with strict separation of concerns.</p>
+          </div>
+          <div class="tree">
+<span class="dir">docmind-backend/</span>
+├── <span class="file">pom.xml</span>                               <span class="cmt"># Java 21 · Spring Boot 4.2.1 · Spring AI 2.1.1 · Springdoc 3.3.1</span>
+├── <span class="file">docker-compose.yml</span>                    <span class="cmt"># PostgreSQL 17 + pgvector (host port 5434 -&gt; 5432)</span>
+├── <span class="file">init.sql</span>                              <span class="cmt"># Enables vector, hstore, uuid-ossp, pg_trgm extensions</span>
+├── <span class="file">.env.example</span>                          <span class="cmt"># Safe environment template (copy to .env; gitignored)</span>
+├── <span class="dir">data/</span>                                 <span class="cmt"># AcmeCloud sample files (PDF, DOCX, TXT, MD, CSV)</span>
+├── <span class="dir">api-collection/</span>                       <span class="cmt"># Import-ready Postman v2.1.0 collections + local environment</span>
+├── <span class="dir">docs/</span>                                 <span class="cmt"># This offline HTML documentation portal</span>
+└── <span class="dir">src/</span>
+    ├── <span class="dir">main/</span>
+    │   ├── <span class="dir">resources/</span>
+    │   │   ├── <span class="file">application.yaml</span>          <span class="cmt"># Shared server, context-path, multipart, pgvector, OpenAPI config</span>
+    │   │   ├── <span class="file">application-dev.yaml</span>      <span class="cmt"># Local defaults (localhost:5434, auto-schema, Swagger ON)</span>
+    │   │   └── <span class="file">application-prod.yaml</span>     <span class="cmt"># Hardened env-only secrets, validate DDL, Swagger OFF, strict CORS</span>
+    │   └── <span class="dir">java/com/amsidh/mvc/</span>
+    │       ├── <span class="file">DocMindBackend.java</span>       <span class="cmt"># Spring Boot entry point</span>
+    │       ├── <span class="dir">config/</span>                   <span class="cmt"># AiClientConfig, AppProperties, OpenApiConfig/Properties, WebCorsConfig</span>
+    │       ├── <span class="dir">controller/</span>               <span class="cmt"># DocumentController (/documents), ChatController (/chat)</span>
+    │       ├── <span class="dir">service/</span>                  <span class="cmt"># DocumentService, ChatService + impl/ implementations</span>
+    │       ├── <span class="dir">repository/</span>               <span class="cmt"># DocumentRepository, ChatMessageRepository, ConversationSummaryProjection</span>
+    │       ├── <span class="dir">model/</span>                    <span class="cmt"># DocumentEntity, DocumentStatus, ChatMessageEntity, ChatRole</span>
+    │       ├── <span class="dir">dto/</span>                      <span class="cmt"># common/, document/, chat/ validated request &amp; response records/POJOs</span>
+    │       ├── <span class="dir">exception/</span>                <span class="cmt"># ErrorCode, DocMindException + 7 subclasses, GlobalExceptionHandler</span>
+    │       └── <span class="dir">util/</span>                     <span class="cmt"># FileValidationUtil (allowlist, Tika, DOCX ZIP guard, SHA-256)</span>
+    └── <span class="dir">test/java/com/amsidh/mvc/</span>
+        ├── <span class="file">DocMindBackendTests.java</span>      <span class="cmt"># Full Spring context boot against Testcontainers pgvector:pg17</span>
+        ├── <span class="file">TestcontainersConfiguration.java</span>
+        ├── <span class="dir">util/</span><span class="file">FileValidationUtilTest.java</span>        <span class="cmt"># 15 tests</span>
+        ├── <span class="dir">exception/</span><span class="file">GlobalExceptionHandlerTest.java</span> <span class="cmt"># 12 tests</span>
+        └── <span class="dir">controller/</span>
+            ├── <span class="file">DocumentControllerTest.java</span>         <span class="cmt"># 13 @WebMvcTest slice tests</span>
+            └── <span class="file">ChatControllerTest.java</span>             <span class="cmt"># 10 @WebMvcTest slice tests (incl. SSE)</span>
+          </div>
+        </section>
+
+        <!-- 4. QUICK START -->
+        <section class="doc-section reveal" id="quickstart">
+          <div class="section-header">
+            <div class="section-kicker">Zero to Running</div>
+            <h2>Quick Start Guide</h2>
+            <p class="section-desc">Get PostgreSQL 17 with <code>pgvector</code>, DocMind Backend, and interactive Swagger UI running in under 5 minutes.</p>
+          </div>
+
+          <div class="callout">
+            <span class="callout-badge">Prerequisites</span>
+            <div>
+              <strong>Required local tools</strong>
+              <p>Java 21 (JDK 21+), Maven 3.9+, Docker Desktop (running), and an OpenAI API key for real embeddings &amp; LLM answers (you can still boot, validate, inspect OpenAPI, and run tests without a live key).</p>
+            </div>
+          </div>
+
+          <div class="steps">
+            <div class="step-card">
+              <h4>Start PostgreSQL 17 + pgvector with Docker Compose</h4>
+              <p>Creates database <code>docminddb</code> on host port <code>5434</code> and runs <code>init.sql</code> once to enable <code>vector</code>, <code>hstore</code>, <code>uuid-ossp</code>, and <code>pg_trgm</code>.</p>
+              <div class="code-block">
+                <div class="code-header"><span>bash / powershell</span><button class="copy-btn" type="button">Copy</button></div>
+                <pre><code>docker compose up -d
+docker compose ps
+docker exec -it docmind-postgres psql -U docmind -d docminddb -c "\dx"</code></pre>
+              </div>
+            </div>
+
+            <div class="step-card">
+              <h4>Create your local <code>.env</code> file</h4>
+              <p>Copy <code>.env.example</code> to <code>.env</code> (gitignored) and supply your real <code>OPENAI_API_KEY</code>. Never commit real keys.</p>
+              <div class="code-block">
+                <div class="code-header"><span>bash</span><button class="copy-btn" type="button">Copy</button></div>
+                <pre><code>cp .env.example .env
+# Edit .env and replace OPENAI_API_KEY=your-openai-api-key-here</code></pre>
+              </div>
+              <div class="code-block">
+                <div class="code-header"><span>powershell (Windows)</span><button class="copy-btn" type="button">Copy</button></div>
+                <pre><code>Copy-Item .env.example .env
+# Load .env into current session before running mvn spring-boot:run:
+Get-Content .env | Where-Object { $_ -match '^[^#].*=' } | ForEach-Object {
+  $k, $v = $_ -split '=', 2
+  [Environment]::SetEnvironmentVariable($k.Trim(), $v.Trim(), 'Process')
+}</code></pre>
+              </div>
+            </div>
+
+            <div class="step-card">
+              <h4>Run the application</h4>
+              <p>Use Maven directly or launch from Antigravity / VS Code Run &amp; Debug (which can pass <code>-Duser.timezone=UTC</code> and load <code>.env</code>).</p>
+              <div class="code-block">
+                <div class="code-header"><span>bash / powershell</span><button class="copy-btn" type="button">Copy</button></div>
+                <pre><code>mvn spring-boot:run -Dspring-boot.run.jvmArguments="-Duser.timezone=UTC"</code></pre>
+              </div>
+              <p style="font-size:12.8px; margin-top:6px;">
+                <strong>In Antigravity / VS Code:</strong> Open Run &amp; Debug, select your Spring Boot launch configuration (pointing to <code>com.amsidh.mvc.DocMindBackend</code> with <code>envFile</code> set to <code>.env</code> and VM arg <code>-Duser.timezone=UTC</code>), and click Start.
+              </p>
+            </div>
+
+            <div class="step-card">
+              <h4>Verify health &amp; open Swagger UI</h4>
+              <p>Once started, verify Actuator health and explore the live OpenAPI UI.</p>
+              <div class="code-block">
+                <div class="code-header"><span>urls</span><button class="copy-btn" type="button">Copy</button></div>
+                <pre><code># Health Check
+http://localhost:8081/docmind/api/v1/actuator/health
+
+# Interactive Swagger UI (dev profile)
+http://localhost:8081/docmind/api/v1/swagger-ui.html
+
+# Raw OpenAPI 3 JSON
+http://localhost:8081/docmind/api/v1/v3/api-docs</code></pre>
+              </div>
+            </div>
+
+            <div class="step-card">
+              <h4>Run the full automated test suite</h4>
+              <p>Executes 50 unit/slice tests plus <code>DocMindBackendTests</code> using Testcontainers <code>pgvector/pgvector:pg17</code> (Docker required; Surefire automatically passes <code>-Duser.timezone=UTC</code>).</p>
+              <div class="code-block">
+                <div class="code-header"><span>bash / powershell</span><button class="copy-btn" type="button">Copy</button></div>
+                <pre><code>mvn test</code></pre>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. INTERACTIVE API REFERENCE -->
+        <section class="doc-section reveal" id="api-reference">
+          <div class="section-header">
+            <div class="section-kicker">Interactive API Explorer</div>
+            <h2>Complete REST API Reference</h2>
+            <p class="section-desc">All endpoints are prefixed with <code>http://localhost:8081/docmind/api/v1</code>. Click any endpoint to inspect parameters, payloads, error responses, and copyable cURL commands.</p>
+          </div>
+
+          <div class="api-toolbar">
+            <div class="filter-pills">
+              <button class="chip-btn ep-filter-btn active" data-ep-filter="all" type="button">All (21)</button>
+              <button class="chip-btn ep-filter-btn" data-ep-filter="documents" type="button">Document Management (10)</button>
+              <button class="chip-btn ep-filter-btn" data-ep-filter="chat" type="button">AI Chat &amp; RAG (6)</button>
+              <button class="chip-btn ep-filter-btn" data-ep-filter="ops" type="button">Actuator &amp; OpenAPI (5)</button>
+            </div>
+            <div class="filter-pills">
+              <button class="chip-btn" id="expandAllEndpoints" type="button">Expand All</button>
+              <button class="chip-btn" id="collapseAllEndpoints" type="button">Collapse All</button>
+            </div>
+          </div>
+
+          <!-- GROUP: DOCUMENT MANAGEMENT -->
+          <div class="endpoint-group-title">Document Management <span class="tag-pill">DocumentController · /documents</span></div>
+
+          <!-- 1. POST /documents -->
+          <div class="endpoint" data-tag="documents">
+            <button class="endpoint-summary" type="button" aria-expanded="false">
+              <span class="method-badge m-post">POST</span>
+              <span class="ep-path">/documents</span>
+              <span class="ep-title">Upload &amp; index single document</span>
+              <span class="ep-status">201</span>
+              <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="endpoint-body">
+              <p class="ep-desc">Consumes <code>multipart/form-data</code>. Validates extension allowlist (<code>pdf, docx, txt, md, csv</code>), max size (25 MB), filename traversal safety, Apache Tika magic bytes, SHA-256 uniqueness, parses text, splits with <code>TokenTextSplitter</code>, and writes embeddings to <code>vector_store</code>.</p>
+              <div class="mini-table-wrap"><table><thead><tr><th>Part / Param</th><th>Type</th><th>Description</th></tr></thead><tbody>
+                <tr><td><code>file</code> <span class="req-badge">required</span></td><td>MultipartFile</td><td>Allowed: pdf, docx, txt, md, csv (&le; 25 MB).</td></tr>
+                <tr><td><code>metadata</code> <span class="opt-badge">optional</span></td><td>Form string (JSON)</td><td>Custom metadata JSON object. Reserved keys forbidden (<code>documentId, filename, contentType, fileExtension, chunkIndex, uploadedAt</code>).</td></tr>
+              </tbody></table></div>
+              <div class="tabs">
+                <button class="tab-btn active" data-tab="curl" type="button">cURL</button>
+                <button class="tab-btn" data-tab="res" type="button">Response (201)</button>
+                <button class="tab-btn" data-tab="err" type="button">Errors</button>
+              </div>
+              <div class="tab-panel active" data-panel="curl"><div class="code-block"><div class="code-header"><span>cURL</span><button class="copy-btn" type="button">Copy</button></div><pre><code>curl -X POST "http://localhost:8081/docmind/api/v1/documents" \
+  -F "file=@data/acmecloud-architecture-guide.pdf" \
+  -F 'metadata={"department":"platform","year":2026}'</code></pre></div></div>
+              <div class="tab-panel" data-panel="res"><div class="code-block"><div class="code-header"><span>application/json · 201 Created</span><button class="copy-btn" type="button">Copy</button></div><pre><code>{
+  "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+  "filename": "acmecloud-architecture-guide.pdf",
+  "contentType": "application/pdf",
+  "fileExtension": "pdf",
+  "fileSize": 48120,
+  "checksumSha256": "e3b0c44298fc1c149afbf4c8996fb924...",
+  "chunkCount": 6,
+  "status": "INDEXED",
+  "metadata": { "department": "platform", "year": 2026 },
+  "message": "Document uploaded and indexed successfully.",
+  "createdAt": "2026-12-31T22:00:00Z"
+}</code></pre></div></div>
+              <div class="tab-panel" data-panel="err"><p class="ep-desc"><code>400 INVALID_FILE / BAD_REQUEST</code> (empty file, traversal, bad JSON, reserved key) · <code>409 DUPLICATE_DOCUMENT</code> · <code>413 FILE_SIZE_EXCEEDED</code> · <code>415 UNSUPPORTED_FILE_TYPE</code> · <code>500 DOCUMENT_PROCESSING_FAILED</code> · <code>502 VECTOR_STORE_ERROR</code></p></div>
+            </div>
+          </div>
+
+          <!-- 2. POST /documents/batch -->
+          <div class="endpoint" data-tag="documents">
+            <button class="endpoint-summary" type="button" aria-expanded="false">
+              <span class="method-badge m-post">POST</span>
+              <span class="ep-path">/documents/batch</span>
+              <span class="ep-title">Batch upload (max 10 files)</span>
+              <span class="ep-status">201</span>
+              <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="endpoint-body">
+              <p class="ep-desc">Sequentially ingests up to <code>10</code> files using the same validation, deduplication, and vector indexing pipeline. Fails fast on the first invalid or failing file.</p>
+              <div class="tabs">
+                <button class="tab-btn active" data-tab="curl" type="button">cURL</button>
+                <button class="tab-btn" data-tab="res" type="button">Response (201)</button>
+                <button class="tab-btn" data-tab="err" type="button">Errors</button>
+              </div>
+              <div class="tab-panel active" data-panel="curl"><div class="code-block"><div class="code-header"><span>cURL</span><button class="copy-btn" type="button">Copy</button></div><pre><code>curl -X POST "http://localhost:8081/docmind/api/v1/documents/batch" \
+  -F "files=@data/acmecloud-security-policy.docx" \
+  -F "files=@data/acmecloud-onboarding-notes.txt" \
+  -F "files=@data/acmecloud-rag-faq.md" \
+  -F "files=@data/acmecloud-service-catalog.csv"</code></pre></div></div>
+              <div class="tab-panel" data-panel="res"><div class="code-block"><div class="code-header"><span>application/json · 201 Created</span><button class="copy-btn" type="button">Copy</button></div><pre><code>[
+  { "id": "...", "filename": "acmecloud-security-policy.docx", "status": "INDEXED", "chunkCount": 4 },
+  { "id": "...", "filename": "acmecloud-onboarding-notes.txt", "status": "INDEXED", "chunkCount": 3 }
+]</code></pre></div></div>
+              <div class="tab-panel" data-panel="err"><p class="ep-desc"><code>400 INVALID_FILE</code> (&gt; 10 files or empty list) · <code>409 DUPLICATE_DOCUMENT</code> · <code>413 FILE_SIZE_EXCEEDED</code> · <code>415 UNSUPPORTED_FILE_TYPE</code> · <code>500 / 502</code></p></div>
+            </div>
+          </div>
+
+          <!-- 3. GET /documents -->
+          <div class="endpoint" data-tag="documents">
+            <button class="endpoint-summary" type="button" aria-expanded="false">
+              <span class="method-badge m-get">GET</span>
+              <span class="ep-path">/documents</span>
+              <span class="ep-title">List &amp; filter documents (paginated)</span>
+              <span class="ep-status">200</span>
+              <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="endpoint-body">
+              <p class="ep-desc">Returns paginated <code>PageResponse&lt;DocumentResponse&gt;</code> with safe sort field allowlisting and wildcard-escaped case-insensitive filename search.</p>
+              <div class="mini-table-wrap"><table><thead><tr><th>Query Param</th><th>Default</th><th>Constraints</th></tr></thead><tbody>
+                <tr><td><code>page</code></td><td><code>0</code></td><td><code>&ge; 0</code></td></tr>
+                <tr><td><code>size</code></td><td><code>20</code></td><td><code>1..100</code> (strictly validated; <code>101</code> returns 400)</td></tr>
+                <tr><td><code>sortBy</code></td><td><code>createdAt</code></td><td>Allowlist: <code>createdAt, updatedAt, filename, fileSize, chunkCount, status</code></td></tr>
+                <tr><td><code>sortDir</code></td><td><code>desc</code></td><td><code>asc</code> or <code>desc</code></td></tr>
+                <tr><td><code>status</code></td><td>—</td><td><code>PROCESSING</code>, <code>INDEXED</code>, or <code>FAILED</code></td></tr>
+                <tr><td><code>contentType</code></td><td>—</td><td>Exact MIME type match (case-insensitive)</td></tr>
+                <tr><td><code>search</code></td><td>—</td><td>Substring match on <code>filename</code> (<code>%</code>, <code>_</code>, <code>\</code> escaped)</td></tr>
+              </tbody></table></div>
+              <div class="tabs">
+                <button class="tab-btn active" data-tab="curl" type="button">cURL</button>
+                <button class="tab-btn" data-tab="res" type="button">Response (200)</button>
+                <button class="tab-btn" data-tab="err" type="button">Errors</button>
+              </div>
+              <div class="tab-panel active" data-panel="curl"><div class="code-block"><div class="code-header"><span>cURL</span><button class="copy-btn" type="button">Copy</button></div><pre><code>curl "http://localhost:8081/docmind/api/v1/documents?page=0&amp;size=20&amp;sortBy=createdAt&amp;sortDir=desc&amp;status=INDEXED"</code></pre></div></div>
+              <div class="tab-panel" data-panel="res"><div class="code-block"><div class="code-header"><span>application/json · 200 OK</span><button class="copy-btn" type="button">Copy</button></div><pre><code>{
+  "content": [{ "id": "...", "filename": "acmecloud-architecture-guide.pdf", "status": "INDEXED", "chunkCount": 6 }],
+  "page": 0, "size": 20, "totalElements": 1, "totalPages": 1, "first": true, "last": true
+}</code></pre></div></div>
+              <div class="tab-panel" data-panel="err"><p class="ep-desc"><code>400 VALIDATION_FAILED / BAD_REQUEST</code> (e.g. <code>size=101</code> or unsupported <code>sortBy</code>) · <code>500 INTERNAL_ERROR</code></p></div>
+            </div>
+          </div>
+
+          <!-- 4. GET /documents/{documentId} -->
+          <div class="endpoint" data-tag="documents">
+            <button class="endpoint-summary" type="button" aria-expanded="false">
+              <span class="method-badge m-get">GET</span>
+              <span class="ep-path">/documents/{documentId}</span>
+              <span class="ep-title">Get document metadata by ID</span>
+              <span class="ep-status">200</span>
+              <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="endpoint-body">
+              <p class="ep-desc">Retrieves status, SHA-256 checksum, chunk count, custom metadata, and timestamps for one document UUID.</p>
+              <div class="tabs">
+                <button class="tab-btn active" data-tab="curl" type="button">cURL</button>
+                <button class="tab-btn" data-tab="res" type="button">Response (200)</button>
+                <button class="tab-btn" data-tab="err" type="button">Errors</button>
+              </div>
+              <div class="tab-panel active" data-panel="curl"><div class="code-block"><div class="code-header"><span>cURL</span><button class="copy-btn" type="button">Copy</button></div><pre><code>curl "http://localhost:8081/docmind/api/v1/documents/$DOC_ID"</code></pre></div></div>
+              <div class="tab-panel" data-panel="res"><div class="code-block"><div class="code-header"><span>application/json · 200 OK</span><button class="copy-btn" type="button">Copy</button></div><pre><code>{
+  "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+  "filename": "acmecloud-architecture-guide.pdf",
+  "contentType": "application/pdf",
+  "fileExtension": "pdf",
+  "fileSize": 48120,
+  "checksumSha256": "e3b0c442...",
+  "chunkCount": 6,
+  "status": "INDEXED",
+  "metadata": { "department": "platform" },
+  "errorMessage": null,
+  "createdAt": "2026-12-31T22:00:00Z",
+  "updatedAt": "2026-12-31T22:00:02Z"
+}</code></pre></div></div>
+              <div class="tab-panel" data-panel="err"><p class="ep-desc"><code>400 BAD_REQUEST</code> (invalid UUID) · <code>404 RESOURCE_NOT_FOUND</code></p></div>
+            </div>
+          </div>
+
+          <!-- 5. GET /documents/{documentId}/chunks -->
+          <div class="endpoint" data-tag="documents">
+            <button class="endpoint-summary" type="button" aria-expanded="false">
+              <span class="method-badge m-get">GET</span>
+              <span class="ep-path">/documents/{documentId}/chunks</span>
+              <span class="ep-title">Inspect pgvector chunks</span>
+              <span class="ep-status">200</span>
+              <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="endpoint-body">
+              <p class="ep-desc">Queries <code>vector_store</code> via strictly parameterized <code>JdbcTemplate</code> SQL ordered numerically by <code>chunkIndex</code>. Accepts <code>page</code> (&ge; 0) and <code>size</code> (1..100).</p>
+              <div class="tabs">
+                <button class="tab-btn active" data-tab="curl" type="button">cURL</button>
+                <button class="tab-btn" data-tab="res" type="button">Response (200)</button>
+                <button class="tab-btn" data-tab="err" type="button">Errors</button>
+              </div>
+              <div class="tab-panel active" data-panel="curl"><div class="code-block"><div class="code-header"><span>cURL</span><button class="copy-btn" type="button">Copy</button></div><pre><code>curl "http://localhost:8081/docmind/api/v1/documents/$DOC_ID/chunks?page=0&amp;size=20"</code></pre></div></div>
+              <div class="tab-panel" data-panel="res"><div class="code-block"><div class="code-header"><span>application/json · 200 OK</span><button class="copy-btn" type="button">Copy</button></div><pre><code>{
+  "content": [{
+    "chunkId": "9a8b7c6d-1234-4567-8901-abcdefabcdef",
+    "documentId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+    "chunkIndex": 0,
+    "content": "AcmeCloud deploys across us-east-1 and eu-central-1...",
+    "metadata": { "documentId": "3fa85f64-...", "filename": "acmecloud-architecture-guide.pdf", "chunkIndex": 0 }
+  }],
+  "page": 0, "size": 20, "totalElements": 6, "totalPages": 1, "first": true, "last": true
+}</code></pre></div></div>
+              <div class="tab-panel" data-panel="err"><p class="ep-desc"><code>400</code> (bad UUID/pagination) · <code>404 RESOURCE_NOT_FOUND</code> · <code>502 VECTOR_STORE_ERROR</code></p></div>
+            </div>
+          </div>
+
+          <!-- 6. POST /documents/search -->
+          <div class="endpoint" data-tag="documents">
+            <button class="endpoint-summary" type="button" aria-expanded="false">
+              <span class="method-badge m-post">POST</span>
+              <span class="ep-path">/documents/search</span>
+              <span class="ep-title">Semantic similarity search</span>
+              <span class="ep-status">200</span>
+              <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="endpoint-body">
+              <p class="ep-desc">Embeds the query and runs cosine similarity search in pgvector. Uses <code>FilterExpressionBuilder</code> (null UUIDs filtered out safely).</p>
+              <div class="tabs">
+                <button class="tab-btn active" data-tab="req" type="button">Request Body</button>
+                <button class="tab-btn" data-tab="res" type="button">Response (200)</button>
+                <button class="tab-btn" data-tab="curl" type="button">cURL</button>
+                <button class="tab-btn" data-tab="err" type="button">Errors</button>
+              </div>
+              <div class="tab-panel active" data-panel="req"><div class="code-block"><div class="code-header"><span>application/json</span><button class="copy-btn" type="button">Copy</button></div><pre><code>{
+  "query": "What is the AcmeCloud SLA and key rotation period?",
+  "topK": 5,
+  "similarityThreshold": 0.2,
+  "documentIds": []
+}</code></pre></div></div>
+              <div class="tab-panel" data-panel="res"><div class="code-block"><div class="code-header"><span>application/json · 200 OK</span><button class="copy-btn" type="button">Copy</button></div><pre><code>[{
+  "chunkId": "9a8b7c6d-1234-4567-8901-abcdefabcdef",
+  "documentId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+  "filename": "acmecloud-architecture-guide.pdf",
+  "content": "AcmeCloud guarantees a 99.95% monthly SLA...",
+  "score": 0.87,
+  "metadata": { "documentId": "3fa85f64-...", "chunkIndex": 1 }
+}]</code></pre></div></div>
+              <div class="tab-panel" data-panel="curl"><div class="code-block"><div class="code-header"><span>cURL</span><button class="copy-btn" type="button">Copy</button></div><pre><code>curl -X POST "http://localhost:8081/docmind/api/v1/documents/search" \
+  -H "Content-Type: application/json" \
+  -d '{"query":"What is the AcmeCloud SLA?","topK":5,"similarityThreshold":0.0}'</code></pre></div></div>
+              <div class="tab-panel" data-panel="err"><p class="ep-desc"><code>400 VALIDATION_FAILED</code> (blank query, <code>topK</code> outside 1..50, threshold outside 0.0..1.0, &gt; 50 <code>documentIds</code>) · <code>502 VECTOR_STORE_ERROR</code></p></div>
+            </div>
+          </div>
+
+          <!-- 7. PATCH /documents/{documentId}/metadata -->
+          <div class="endpoint" data-tag="documents">
+            <button class="endpoint-summary" type="button" aria-expanded="false">
+              <span class="method-badge m-patch">PATCH</span>
+              <span class="ep-path">/documents/{documentId}/metadata</span>
+              <span class="ep-title">Update custom metadata &amp; sync pgvector</span>
+              <span class="ep-status">200</span>
+              <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="endpoint-body">
+              <p class="ep-desc">Replaces custom metadata on <code>documents</code> and atomically updates all chunk JSON metadata in <code>vector_store</code> (removes dropped old custom keys via <code>jsonb_array_elements_text(?::jsonb)</code> while preserving system keys).</p>
+              <div class="tabs">
+                <button class="tab-btn active" data-tab="req" type="button">Request Body</button>
+                <button class="tab-btn" data-tab="curl" type="button">cURL</button>
+                <button class="tab-btn" data-tab="err" type="button">Errors</button>
+              </div>
+              <div class="tab-panel active" data-panel="req"><div class="code-block"><div class="code-header"><span>application/json</span><button class="copy-btn" type="button">Copy</button></div><pre><code>{
+  "metadata": {
+    "department": "security",
+    "classification": "internal",
+    "tags": ["rag", "policy"]
+  }
+}</code></pre></div></div>
+              <div class="tab-panel" data-panel="curl"><div class="code-block"><div class="code-header"><span>cURL</span><button class="copy-btn" type="button">Copy</button></div><pre><code>curl -X PATCH "http://localhost:8081/docmind/api/v1/documents/$DOC_ID/metadata" \
+  -H "Content-Type: application/json" \
+  -d '{"metadata":{"department":"security","reviewed":true}}'</code></pre></div></div>
+              <div class="tab-panel" data-panel="err"><p class="ep-desc"><code>400 BAD_REQUEST</code> (reserved key attempted, invalid key regex, &gt; 50 entries) · <code>404 RESOURCE_NOT_FOUND</code> · <code>502 VECTOR_STORE_ERROR</code></p></div>
+            </div>
+          </div>
+
+          <!-- 8. POST /documents/{documentId}/reindex -->
+          <div class="endpoint" data-tag="documents">
+            <button class="endpoint-summary" type="button" aria-expanded="false">
+              <span class="method-badge m-post">POST</span>
+              <span class="ep-path">/documents/{documentId}/reindex</span>
+              <span class="ep-title">Re-split &amp; re-embed document safely</span>
+              <span class="ep-status">200</span>
+              <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="endpoint-body">
+              <p class="ep-desc">Blue/green chunk swap: reads existing chunks ordered by <code>chunkIndex</code>, re-splits with current <code>TokenTextSplitter</code> config, adds <strong>new</strong> embeddings first, then deletes old chunk IDs (rolls back new IDs on failure so existing embeddings are never lost).</p>
+              <div class="tabs">
+                <button class="tab-btn active" data-tab="curl" type="button">cURL</button>
+                <button class="tab-btn" data-tab="res" type="button">Response (200)</button>
+                <button class="tab-btn" data-tab="err" type="button">Errors</button>
+              </div>
+              <div class="tab-panel active" data-panel="curl"><div class="code-block"><div class="code-header"><span>cURL</span><button class="copy-btn" type="button">Copy</button></div><pre><code>curl -X POST "http://localhost:8081/docmind/api/v1/documents/$DOC_ID/reindex"</code></pre></div></div>
+              <div class="tab-panel" data-panel="res"><div class="code-block"><div class="code-header"><span>application/json · 200 OK</span><button class="copy-btn" type="button">Copy</button></div><pre><code>{
+  "documentId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+  "previousChunkCount": 6,
+  "newChunkCount": 6,
+  "status": "INDEXED",
+  "message": "Document reindexed successfully."
+}</code></pre></div></div>
+              <div class="tab-panel" data-panel="err"><p class="ep-desc"><code>400 BAD_REQUEST</code> (no existing embeddings found) · <code>404 RESOURCE_NOT_FOUND</code> · <code>500 / 502</code></p></div>
+            </div>
+          </div>
+
+          <!-- 9. DELETE /documents/{documentId}/embeddings -->
+          <div class="endpoint" data-tag="documents">
+            <button class="endpoint-summary" type="button" aria-expanded="false">
+              <span class="method-badge m-delete">DELETE</span>
+              <span class="ep-path">/documents/{documentId}/embeddings</span>
+              <span class="ep-title">Delete embeddings only</span>
+              <span class="ep-status">200</span>
+              <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="endpoint-body">
+              <p class="ep-desc">Deletes all <code>vector_store</code> rows for the document while retaining the <code>documents</code> record and resetting <code>chunkCount</code> to <code>0</code>.</p>
+              <div class="tabs">
+                <button class="tab-btn active" data-tab="curl" type="button">cURL</button>
+                <button class="tab-btn" data-tab="res" type="button">Response (200)</button>
+              </div>
+              <div class="tab-panel active" data-panel="curl"><div class="code-block"><div class="code-header"><span>cURL</span><button class="copy-btn" type="button">Copy</button></div><pre><code>curl -X DELETE "http://localhost:8081/docmind/api/v1/documents/$DOC_ID/embeddings"</code></pre></div></div>
+              <div class="tab-panel" data-panel="res"><div class="code-block"><div class="code-header"><span>application/json · 200 OK</span><button class="copy-btn" type="button">Copy</button></div><pre><code>{
+  "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+  "deleted": true,
+  "message": "Document embeddings deleted successfully.",
+  "embeddingsRemoved": 6
+}</code></pre></div></div>
+            </div>
+          </div>
+
+          <!-- 10. DELETE /documents/{documentId} -->
+          <div class="endpoint" data-tag="documents">
+            <button class="endpoint-summary" type="button" aria-expanded="false">
+              <span class="method-badge m-delete">DELETE</span>
+              <span class="ep-path">/documents/{documentId}</span>
+              <span class="ep-title">Delete document &amp; embeddings atomically</span>
+              <span class="ep-status">200</span>
+              <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="endpoint-body">
+              <p class="ep-desc">Runs inside a local PostgreSQL <code>@Transactional</code> boundary deleting both vector rows and the <code>DocumentEntity</code> atomically.</p>
+              <div class="tabs">
+                <button class="tab-btn active" data-tab="curl" type="button">cURL</button>
+                <button class="tab-btn" data-tab="res" type="button">Response (200)</button>
+              </div>
+              <div class="tab-panel active" data-panel="curl"><div class="code-block"><div class="code-header"><span>cURL</span><button class="copy-btn" type="button">Copy</button></div><pre><code>curl -X DELETE "http://localhost:8081/docmind/api/v1/documents/$DOC_ID"</code></pre></div></div>
+              <div class="tab-panel" data-panel="res"><div class="code-block"><div class="code-header"><span>application/json · 200 OK</span><button class="copy-btn" type="button">Copy</button></div><pre><code>{
+  "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+  "deleted": true,
+  "message": "Document and associated embeddings deleted successfully.",
+  "embeddingsRemoved": 6
+}</code></pre></div></div>
+            </div>
+          </div>
+
+          <!-- GROUP: AI CHAT & RAG -->
+          <div class="endpoint-group-title">AI Chat &amp; RAG <span class="tag-pill">ChatController · /chat</span></div>
+
+          <!-- 11. POST /chat/ask -->
+          <div class="endpoint" data-tag="chat">
+            <button class="endpoint-summary" type="button" aria-expanded="false">
+              <span class="method-badge m-post">POST</span>
+              <span class="ep-path">/chat/ask</span>
+              <span class="ep-title">Grounded RAG Q&amp;A with citations</span>
+              <span class="ep-status">200</span>
+              <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="endpoint-body">
+              <p class="ep-desc">Generates a UUID <code>conversationId</code> when omitted, loads bounded history (&le; 10 messages), retrieves chunks from pgvector, applies prompt-injection defenses, persists both turns, and returns <code>SourceCitation</code> references.</p>
+              <div class="tabs">
+                <button class="tab-btn active" data-tab="req" type="button">Request Body</button>
+                <button class="tab-btn" data-tab="res" type="button">Response (200)</button>
+                <button class="tab-btn" data-tab="curl" type="button">cURL</button>
+                <button class="tab-btn" data-tab="err" type="button">Errors</button>
+              </div>
+              <div class="tab-panel active" data-panel="req"><div class="code-block"><div class="code-header"><span>application/json</span><button class="copy-btn" type="button">Copy</button></div><pre><code>{
+  "message": "What is the key rotation policy and incident response SLA?",
+  "conversationId": null,
+  "documentIds": [],
+  "topK": 5,
+  "similarityThreshold": 0.0,
+  "systemPrompt": "Respond concisely with bullet points."
+}</code></pre></div></div>
+              <div class="tab-panel" data-panel="res"><div class="code-block"><div class="code-header"><span>application/json · 200 OK</span><button class="copy-btn" type="button">Copy</button></div><pre><code>{
+  "conversationId": "11111111-2222-3333-4444-555555555555",
+  "messageId": "7f8e9d0c-1a2b-3c4d-5e6f-708192a3b4c5",
+  "answer": "- Keys rotate every 90 days.\n- Critical incident SLA is 15 minutes.",
+  "model": "gpt-4o-mini",
+  "sources": [{
+    "documentId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+    "chunkId": "9a8b7c6d-1234-4567-8901-abcdefabcdef",
+    "filename": "acmecloud-security-policy.docx",
+    "snippet": "All cryptographic keys must be rotated every 90 days...",
+    "score": 0.89
+  }],
+  "timestamp": "2026-12-31T22:05:00Z"
+}</code></pre></div></div>
+              <div class="tab-panel" data-panel="curl"><div class="code-block"><div class="code-header"><span>cURL</span><button class="copy-btn" type="button">Copy</button></div><pre><code>curl -X POST "http://localhost:8081/docmind/api/v1/chat/ask" \
+  -H "Content-Type: application/json" \
+  -d '{"message":"What is the AcmeCloud SLA?"}'</code></pre></div></div>
+              <div class="tab-panel" data-panel="err"><p class="ep-desc"><code>400 VALIDATION_FAILED</code> (blank message, &gt; 4000 chars, <code>topK</code> outside 1..20, <code>systemPrompt</code> &gt; 2000 chars) · <code>502 VECTOR_STORE_ERROR / AI_SERVICE_ERROR</code></p></div>
+            </div>
+          </div>
+
+          <!-- 12. POST /chat/stream -->
+          <div class="endpoint" data-tag="chat">
+            <button class="endpoint-summary" type="button" aria-expanded="false">
+              <span class="method-badge m-post">POST</span>
+              <span class="ep-path">/chat/stream</span>
+              <span class="ep-title">Streaming SSE RAG Q&amp;A</span>
+              <span class="ep-status">SSE</span>
+              <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="endpoint-body">
+              <p class="ep-desc">Produces <code>text/event-stream</code>. Emits events strictly in order: <code>metadata</code> &rarr; <code>token</code>* &rarr; <code>done</code> (after persisting both turns on <code>Schedulers.boundedElastic()</code>). Runtime failures emit an <code>error</code> SSE event instead of silently dropping.</p>
+              <div class="tabs">
+                <button class="tab-btn active" data-tab="curl" type="button">cURL (-N)</button>
+                <button class="tab-btn" data-tab="res" type="button">SSE Stream</button>
+              </div>
+              <div class="tab-panel active" data-panel="curl"><div class="code-block"><div class="code-header"><span>cURL</span><button class="copy-btn" type="button">Copy</button></div><pre><code>curl -N -X POST "http://localhost:8081/docmind/api/v1/chat/stream" \
+  -H "Content-Type: application/json" \
+  -H "Accept: text/event-stream" \
+  -d '{"message":"Summarize the DocMind chunking FAQ."}'</code></pre></div></div>
+              <div class="tab-panel" data-panel="res"><div class="code-block"><div class="code-header"><span>text/event-stream · 200 OK</span><button class="copy-btn" type="button">Copy</button></div><pre><code>event:metadata
+data:{"conversationId":"11111111-2222-3333-4444-555555555555","model":"gpt-4o-mini","sources":[...]}
+
+event:token
+data:DocMind uses TokenTextSplitter
+
+event:token
+data: with 500-token chunks and 50-token overlap.
+
+event:done
+data:{"conversationId":"11111111-2222-3333-4444-555555555555","messageId":"7f8e9d0c-...","model":"gpt-4o-mini"}</code></pre></div></div>
+            </div>
+          </div>
+
+          <!-- 13. POST /chat/direct -->
+          <div class="endpoint" data-tag="chat">
+            <button class="endpoint-summary" type="button" aria-expanded="false">
+              <span class="method-badge m-post">POST</span>
+              <span class="ep-path">/chat/direct</span>
+              <span class="ep-title">Direct LLM chat (no RAG retrieval)</span>
+              <span class="ep-status">200</span>
+              <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="endpoint-body">
+              <p class="ep-desc">Calls the LLM directly without querying <code>pgvector</code>, returning an empty <code>sources</code> array while still keeping bounded conversation history and persistence.</p>
+              <div class="tabs">
+                <button class="tab-btn active" data-tab="curl" type="button">cURL</button>
+                <button class="tab-btn" data-tab="err" type="button">Errors</button>
+              </div>
+              <div class="tab-panel active" data-panel="curl"><div class="code-block"><div class="code-header"><span>cURL</span><button class="copy-btn" type="button">Copy</button></div><pre><code>curl -X POST "http://localhost:8081/docmind/api/v1/chat/direct" \
+  -H "Content-Type: application/json" \
+  -d '{"message":"Explain cosine similarity in two sentences."}'</code></pre></div></div>
+              <div class="tab-panel" data-panel="err"><p class="ep-desc"><code>400 VALIDATION_FAILED</code> · <code>502 AI_SERVICE_ERROR</code></p></div>
+            </div>
+          </div>
+
+          <!-- 14. GET /chat/conversations -->
+          <div class="endpoint" data-tag="chat">
+            <button class="endpoint-summary" type="button" aria-expanded="false">
+              <span class="method-badge m-get">GET</span>
+              <span class="ep-path">/chat/conversations</span>
+              <span class="ep-title">List conversations (paginated)</span>
+              <span class="ep-status">200</span>
+              <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="endpoint-body">
+              <p class="ep-desc">Single aggregate native SQL query returning conversation summaries ordered by <code>lastMessageAt DESC</code> (no N+1). Strict validation: <code>page &ge; 0</code>, <code>size 1..100</code>.</p>
+              <div class="tabs">
+                <button class="tab-btn active" data-tab="curl" type="button">cURL</button>
+                <button class="tab-btn" data-tab="res" type="button">Response (200)</button>
+                <button class="tab-btn" data-tab="err" type="button">Errors</button>
+              </div>
+              <div class="tab-panel active" data-panel="curl"><div class="code-block"><div class="code-header"><span>cURL</span><button class="copy-btn" type="button">Copy</button></div><pre><code>curl "http://localhost:8081/docmind/api/v1/chat/conversations?page=0&amp;size=20"</code></pre></div></div>
+              <div class="tab-panel" data-panel="res"><div class="code-block"><div class="code-header"><span>application/json · 200 OK</span><button class="copy-btn" type="button">Copy</button></div><pre><code>{
+  "content": [{
+    "conversationId": "11111111-2222-3333-4444-555555555555",
+    "titlePreview": "What is the key rotation policy and incident response SLA?",
+    "messageCount": 2,
+    "lastMessageAt": "2026-12-31T22:05:00Z"
+  }],
+  "page": 0, "size": 20, "totalElements": 1, "totalPages": 1, "first": true, "last": true
+}</code></pre></div></div>
+              <div class="tab-panel" data-panel="err"><p class="ep-desc"><code>400 VALIDATION_FAILED</code> (e.g. <code>size=101</code> or <code>page=-1</code>)</p></div>
+            </div>
+          </div>
+
+          <!-- 15. GET /chat/conversations/{conversationId} -->
+          <div class="endpoint" data-tag="chat">
+            <button class="endpoint-summary" type="button" aria-expanded="false">
+              <span class="method-badge m-get">GET</span>
+              <span class="ep-path">/chat/conversations/{conversationId}</span>
+              <span class="ep-title">Get full conversation history</span>
+              <span class="ep-status">200</span>
+              <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="endpoint-body">
+              <p class="ep-desc">Returns chronological (<code>createdAt ASC</code>) messages with deserialized <code>SourceCitation</code> arrays. Throws <code>404</code> if conversation does not exist.</p>
+              <div class="tabs">
+                <button class="tab-btn active" data-tab="curl" type="button">cURL</button>
+                <button class="tab-btn" data-tab="err" type="button">Errors</button>
+              </div>
+              <div class="tab-panel active" data-panel="curl"><div class="code-block"><div class="code-header"><span>cURL</span><button class="copy-btn" type="button">Copy</button></div><pre><code>curl "http://localhost:8081/docmind/api/v1/chat/conversations/$CONV_ID"</code></pre></div></div>
+              <div class="tab-panel" data-panel="err"><p class="ep-desc"><code>400 BAD_REQUEST</code> (invalid UUID) · <code>404 RESOURCE_NOT_FOUND</code></p></div>
+            </div>
+          </div>
+
+          <!-- 16. DELETE /chat/conversations/{conversationId} -->
+          <div class="endpoint" data-tag="chat">
+            <button class="endpoint-summary" type="button" aria-expanded="false">
+              <span class="method-badge m-delete">DELETE</span>
+              <span class="ep-path">/chat/conversations/{conversationId}</span>
+              <span class="ep-title">Delete a conversation</span>
+              <span class="ep-status">200</span>
+              <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="endpoint-body">
+              <p class="ep-desc">Atomically deletes all rows in <code>chat_messages</code> for the given <code>conversationId</code>.</p>
+              <div class="tabs">
+                <button class="tab-btn active" data-tab="curl" type="button">cURL</button>
+                <button class="tab-btn" data-tab="err" type="button">Errors</button>
+              </div>
+              <div class="tab-panel active" data-panel="curl"><div class="code-block"><div class="code-header"><span>cURL</span><button class="copy-btn" type="button">Copy</button></div><pre><code>curl -X DELETE "http://localhost:8081/docmind/api/v1/chat/conversations/$CONV_ID"</code></pre></div></div>
+              <div class="tab-panel" data-panel="err"><p class="ep-desc"><code>400 BAD_REQUEST</code> · <code>404 RESOURCE_NOT_FOUND</code></p></div>
+            </div>
+          </div>
+
+          <!-- GROUP: ACTUATOR & OPENAPI -->
+          <div class="endpoint-group-title">Actuator &amp; OpenAPI <span class="tag-pill">Observability &amp; Docs</span></div>
+
+          <div class="endpoint" data-tag="ops">
+            <button class="endpoint-summary" type="button" aria-expanded="false"><span class="method-badge m-get">GET</span><span class="ep-path">/actuator/health</span><span class="ep-title">Service &amp; DB health</span><span class="ep-status">200</span><svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
+            <div class="endpoint-body"><p class="ep-desc">Shows detailed component checks in <code>dev</code> (<code>show-details: always</code>); restricted to <code>when-authorized</code> in default &amp; <code>prod</code> profiles.</p><div class="code-block"><div class="code-header"><span>cURL</span><button class="copy-btn" type="button">Copy</button></div><pre><code>curl "http://localhost:8081/docmind/api/v1/actuator/health"</code></pre></div></div>
+          </div>
+          <div class="endpoint" data-tag="ops">
+            <button class="endpoint-summary" type="button" aria-expanded="false"><span class="method-badge m-get">GET</span><span class="ep-path">/actuator/info</span><span class="ep-title">Application metadata</span><span class="ep-status">200</span><svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
+            <div class="endpoint-body"><p class="ep-desc">Exposes Spring Boot actuator info endpoint.</p><div class="code-block"><div class="code-header"><span>cURL</span><button class="copy-btn" type="button">Copy</button></div><pre><code>curl "http://localhost:8081/docmind/api/v1/actuator/info"</code></pre></div></div>
+          </div>
+          <div class="endpoint" data-tag="ops">
+            <button class="endpoint-summary" type="button" aria-expanded="false"><span class="method-badge m-get">GET</span><span class="ep-path">/actuator/metrics</span><span class="ep-title">JVM &amp; HTTP metrics list</span><span class="ep-status">200</span><svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
+            <div class="endpoint-body"><p class="ep-desc">Lists available Micrometer metric names.</p><div class="code-block"><div class="code-header"><span>cURL</span><button class="copy-btn" type="button">Copy</button></div><pre><code>curl "http://localhost:8081/docmind/api/v1/actuator/metrics"</code></pre></div></div>
+          </div>
+          <div class="endpoint" data-tag="ops">
+            <button class="endpoint-summary" type="button" aria-expanded="false"><span class="method-badge m-get">GET</span><span class="ep-path">/v3/api-docs</span><span class="ep-title">OpenAPI 3.x specification JSON</span><span class="ep-status">200</span><svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
+            <div class="endpoint-body"><p class="ep-desc">Generated dynamically by Springdoc OpenAPI 3.3.1 (disabled in <code>prod</code> profile).</p><div class="code-block"><div class="code-header"><span>cURL</span><button class="copy-btn" type="button">Copy</button></div><pre><code>curl "http://localhost:8081/docmind/api/v1/v3/api-docs"</code></pre></div></div>
+          </div>
+          <div class="endpoint" data-tag="ops">
+            <button class="endpoint-summary" type="button" aria-expanded="false"><span class="method-badge m-get">GET</span><span class="ep-path">/swagger-ui.html</span><span class="ep-title">Interactive Swagger UI</span><span class="ep-status">200</span><svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
+            <div class="endpoint-body"><p class="ep-desc">Interactive API explorer configured with <code>try-it-out</code>, filtering, alphabetical tag sorting, and request duration display (disabled in <code>prod</code> profile).</p></div>
+          </div>
+        </section>
+
+        <!-- 6. DATA MODEL & VECTOR STORAGE -->
+        <section class="doc-section reveal" id="data-model">
+          <div class="section-header">
+            <div class="section-kicker">Persistence Schema</div>
+            <h2>Data Model &amp; Vector Storage</h2>
+            <p class="section-desc">DocMind uses three PostgreSQL tables: two JPA entities (<code>documents</code>, <code>chat_messages</code>) plus Spring AI's pgvector table (<code>vector_store</code>).</p>
+          </div>
+
+          <div class="card-grid">
+            <div class="card">
+              <h4><code>documents</code> (DocumentEntity)</h4>
+              <p>Tracks uploaded files, lifecycle status (<code>PROCESSING</code>, <code>INDEXED</code>, <code>FAILED</code>), optimistic lock <code>@Version</code>, SHA-256 deduplication hash, chunk count, and custom metadata JSON.</p>
+            </div>
+            <div class="card">
+              <h4><code>chat_messages</code> (ChatMessageEntity)</h4>
+              <p>Persists every conversation turn with <code>ChatRole</code> (<code>USER</code>, <code>ASSISTANT</code>, <code>SYSTEM</code>), model name, and serialized JSON <code>SourceCitation[]</code> array.</p>
+            </div>
+            <div class="card">
+              <h4><code>vector_store</code> (PgVectorStore)</h4>
+              <p>Stores chunk UUID <code>id</code>, raw <code>content</code> text, <code>metadata</code> JSON, and 1536-dim <code>embedding vector(1536)</code> indexed with <strong>HNSW</strong> + <code>COSINE_DISTANCE</code>.</p>
+            </div>
+          </div>
+
+          <div class="table-card"><div class="table-scroll"><table>
+            <thead><tr><th>Table</th><th>Key Columns &amp; Types</th><th>Indexes &amp; Constraints</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><code>documents</code></td>
+                <td><code>id</code> (UUID PK), <code>filename</code> (varchar 500), <code>content_type</code> (varchar 255), <code>file_extension</code> (varchar 32), <code>file_size</code> (bigint), <code>checksum_sha256</code> (varchar 64), <code>chunk_count</code> (int), <code>status</code> (enum string), <code>metadata_json</code> (TEXT), <code>error_message</code> (TEXT), <code>created_at</code>, <code>updated_at</code>, <code>version</code> (bigint <code>@Version</code>)</td>
+                <td>Unique <code>idx_documents_checksum_sha256</code>; <code>idx_documents_status</code>; <code>idx_documents_content_type</code>; <code>idx_documents_created_at</code></td>
+              </tr>
+              <tr>
+                <td><code>chat_messages</code></td>
+                <td><code>id</code> (UUID PK), <code>conversation_id</code> (UUID), <code>role</code> (varchar 20), <code>content</code> (TEXT), <code>sources_json</code> (TEXT), <code>model</code> (varchar 100), <code>created_at</code> (timestamptz)</td>
+                <td><code>idx_chat_messages_conversation_id</code>; composite <code>idx_chat_messages_conv_created_at (conversation_id, created_at)</code></td>
+              </tr>
+              <tr>
+                <td><code>vector_store</code></td>
+                <td><code>id</code> (UUID PK), <code>content</code> (text), <code>metadata</code> (json), <code>embedding</code> (vector(1536))</td>
+                <td>HNSW vector index (<code>COSINE_DISTANCE</code>) in schema <code>public</code></td>
+              </tr>
+            </tbody>
+          </table></div></div>
+
+          <div class="callout warn">
+            <span class="callout-badge">Reserved Keys</span>
+            <div>
+              <strong>Protected Vector Metadata Keys</strong>
+              <p>These 6 keys are stamped by DocMind on every chunk and cannot be overwritten via upload or <code>PATCH /documents/{id}/metadata</code>:
+              <code>documentId</code>, <code>filename</code>, <code>contentType</code>, <code>fileExtension</code>, <code>chunkIndex</code>, <code>uploadedAt</code>.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. CONFIGURATION & PROFILES -->
+        <section class="doc-section reveal" id="configuration">
+          <div class="section-header">
+            <div class="section-kicker">Environment &amp; Profiles</div>
+            <h2>Configuration Reference</h2>
+            <p class="section-desc">Search every property across <code>application.yaml</code>, <code>application-dev.yaml</code>, <code>application-prod.yaml</code>, and <code>.env</code>.</p>
+          </div>
+
+          <div class="table-toolbar">
+            <input class="inline-input" id="configFilter" type="search" placeholder="Search env var or property..." aria-label="Filter configuration table" />
+            <span class="tag-pill">Profiles: dev (default) · prod</span>
+          </div>
+
+          <div class="table-card"><div class="table-scroll"><table id="configTable">
+            <thead><tr><th>Property / Env Var</th><th>Dev Default</th><th>Prod Default</th><th>Purpose</th></tr></thead>
+            <tbody>
+              <tr><td><code>SERVER_PORT</code> / <code>server.port</code></td><td><code>8081</code></td><td><code>8081</code></td><td>HTTP listen port</td></tr>
+              <tr><td><code>server.servlet.context-path</code></td><td><code>/docmind/api/v1</code></td><td><code>/docmind/api/v1</code></td><td>API root prefix</td></tr>
+              <tr><td><code>SPRING_PROFILES_ACTIVE</code></td><td><code>dev</code></td><td><code>prod</code></td><td>Active Spring profile</td></tr>
+              <tr><td><code>DB_URL</code></td><td><code>jdbc:postgresql://localhost:5434/docminddb</code></td><td><strong>Required</strong></td><td>PostgreSQL JDBC URL</td></tr>
+              <tr><td><code>DB_USERNAME</code></td><td><code>docmind</code></td><td><strong>Required</strong></td><td>PostgreSQL username</td></tr>
+              <tr><td><code>DB_PASSWORD</code></td><td><code>docmind</code></td><td><strong>Required</strong></td><td>PostgreSQL password</td></tr>
+              <tr><td><code>spring.jpa.hibernate.ddl-auto</code></td><td><code>update</code></td><td><code>validate</code></td><td>Schema DDL strategy (no Flyway)</td></tr>
+              <tr><td><code>spring.jpa.show-sql</code></td><td><code>true</code></td><td><code>false</code></td><td>Log formatted SQL statements</td></tr>
+              <tr><td><code>spring.servlet.multipart.max-file-size</code></td><td><code>25MB</code></td><td><code>25MB</code></td><td>Max single uploaded file size</td></tr>
+              <tr><td><code>spring.servlet.multipart.max-request-size</code></td><td><code>50MB</code></td><td><code>50MB</code></td><td>Max multipart HTTP request size</td></tr>
+              <tr><td><code>OPENAI_API_KEY</code></td><td><code>demo_key</code></td><td><strong>Required</strong></td><td>OpenAI API key (no prod fallback)</td></tr>
+              <tr><td><code>OPENAI_CHAT_MODEL</code></td><td><code>gpt-4o-mini</code></td><td><code>gpt-4o-mini</code></td><td>Chat completion model</td></tr>
+              <tr><td><code>OPENAI_CHAT_TEMPERATURE</code></td><td><code>0.2</code></td><td><code>0.2</code></td><td>LLM temperature (factual grounding)</td></tr>
+              <tr><td><code>OPENAI_EMBEDDING_MODEL</code></td><td><code>text-embedding-3-small</code></td><td><code>text-embedding-3-small</code></td><td>Embedding model (1536 dims)</td></tr>
+              <tr><td><code>pgvector.initialize-schema</code></td><td><code>true</code></td><td><code>false</code></td><td>Auto-create <code>vector_store</code> table</td></tr>
+              <tr><td><code>pgvector.index-type</code> / <code>distance-type</code></td><td><code>HNSW / COSINE_DISTANCE</code></td><td><code>HNSW / COSINE_DISTANCE</code></td><td>Vector ANN index &amp; metric</td></tr>
+              <tr><td><code>pgvector.dimensions</code></td><td><code>1536</code></td><td><code>1536</code></td><td>Must match embedding model output</td></tr>
+              <tr><td><code>springdoc.swagger-ui.enabled</code></td><td><code>true</code></td><td><code>false</code></td><td>Exposes Swagger UI</td></tr>
+              <tr><td><code>springdoc.api-docs.enabled</code></td><td><code>true</code></td><td><code>false</code></td><td>Exposes <code>/v3/api-docs</code></td></tr>
+              <tr><td><code>management.endpoint.health.show-details</code></td><td><code>always</code></td><td><code>when-authorized</code></td><td>Health check detail visibility</td></tr>
+              <tr><td><code>app.rag.chunk-size</code> (<code>RAG_CHUNK_SIZE</code>)</td><td><code>500</code></td><td><code>500</code></td><td>Tokens per chunk (50..4000)</td></tr>
+              <tr><td><code>app.rag.chunk-overlap</code> (<code>RAG_CHUNK_OVERLAP</code>)</td><td><code>50</code></td><td><code>50</code></td><td>Overlap tokens (&lt; chunk-size)</td></tr>
+              <tr><td><code>app.rag.top-k</code> (<code>RAG_TOP_K</code>)</td><td><code>5</code></td><td><code>5</code></td><td>Default retrieved chunks (1..50)</td></tr>
+              <tr><td><code>app.rag.similarity-threshold</code></td><td><code>0.0</code></td><td><code>0.0</code></td><td>Minimum similarity score (0.0..1.0)</td></tr>
+              <tr><td><code>app.cors.allowed-origins</code> (<code>CORS_ALLOWED_ORIGINS</code>)</td><td><code>*</code></td><td><em>empty</em> (deny all)</td><td>CSV origins; wildcard disables credentials</td></tr>
+              <tr><td><code>app.cors.allowed-headers</code> (<code>CORS_ALLOWED_HEADERS</code>)</td><td><code>*</code></td><td><code>Content-Type,Authorization,X-Trace-Id</code></td><td>Allowed CORS request headers</td></tr>
+              <tr><td><code>logging.level.org.springframework.ai</code></td><td><code>DEBUG</code></td><td><code>WARN</code></td><td>Spring AI verbosity</td></tr>
+            </tbody>
+          </table></div></div>
+        </section>
+
+        <!-- 8. SECURITY ARCHITECTURE -->
+        <section class="doc-section reveal" id="security">
+          <div class="section-header">
+            <div class="section-kicker">Defense in Depth</div>
+            <h2>Security Architecture &amp; Safeguards</h2>
+            <p class="section-desc">Security controls are built into every layer—from raw upload bytes through SQL queries to LLM system prompts and log output.</p>
+          </div>
+
+          <div class="card-grid">
+            <div class="card">
+              <h4>1. Upload Allowlist &amp; Magic Bytes</h4>
+              <p>Strict extension allowlist (<code>pdf, docx, txt, md, csv</code>), max 25 MB, max 10 files/batch, and Apache Tika content-only stream detection (no filename hint) to block renamed executables.</p>
+            </div>
+            <div class="card">
+              <h4>2. Traversal &amp; Archive Guards</h4>
+              <p>Rejects <code>..</code>, <code>/</code>, <code>\</code>, Windows drive prefixes, null bytes, and control chars. Validates DOCX ZIP entries for <code>[Content_Types].xml</code> + <code>word/document.xml</code> (200-entry cap, no decompression). Rejects NUL bytes in text files.</p>
+            </div>
+            <div class="card">
+              <h4>3. SQL Injection Prevention</h4>
+              <p>All <code>JdbcTemplate</code> queries use bound <code>?</code> placeholders. Schema &amp; table identifiers are validated against <code>^[a-zA-Z_][a-zA-Z0-9_]*$</code> at startup. <code>LIKE</code> wildcards are escaped.</p>
+            </div>
+            <div class="card">
+              <h4>4. Sort &amp; Metadata Allowlists</h4>
+              <p><code>sortBy</code> allows only 6 safe entity columns; pagination <code>size</code> is strictly validated to <code>1..100</code>. Custom metadata enforces key regex, max 50 keys, and blocks reserved key overrides.</p>
+            </div>
+            <div class="card">
+              <h4>5. CORS Hardening</h4>
+              <p><code>WebCorsConfig</code> forcibly sets <code>allowCredentials(false)</code> whenever wildcard <code>*</code> is configured, exposes <code>X-Trace-Id</code>, and denies cross-origin requests in prod if <code>CORS_ALLOWED_ORIGINS</code> is unset.</p>
+            </div>
+            <div class="card">
+              <h4>6. Prompt-Injection Defense</h4>
+              <p>Retrieved chunks are capped at 2000 chars, stripped of nested <code>&lt;context&gt;</code>/<code>&lt;/context&gt;</code> tags (case-insensitive), wrapped as untrusted data, and never allowed to override core system rules. Optional user <code>systemPrompt</code> only appends lower-priority style preferences.</p>
+            </div>
+            <div class="card">
+              <h4>7. Error &amp; Log Redaction</h4>
+              <p><code>GlobalExceptionHandler</code> never exposes stack traces, SQL, or internal messages. Masks sensitive field values (<code>password, token, apiKey, secret...</code>) and validates <code>X-Trace-Id</code>. <code>ChatServiceImpl</code> redacts <code>sk-*</code> and <code>Bearer *</code> tokens in logs.</p>
+            </div>
+            <div class="card">
+              <h4>8. Streaming Deduplication</h4>
+              <p>SHA-256 is computed via an 8 KB streaming buffer (<code>HexFormat</code>) with DB unique constraint + <code>DataIntegrityViolationException</code> race fallback—zero full-file buffering just to hash.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 9. ERROR HANDLING & MATRIX -->
+        <section class="doc-section reveal" id="errors">
+          <div class="section-header">
+            <div class="section-kicker">Consistent Contracts</div>
+            <h2>Error Handling &amp; <code>ErrorCode</code> Matrix</h2>
+            <p class="section-desc">Every failure returns a unified <code>ApiErrorResponse</code> JSON payload with an echoed or generated <code>X-Trace-Id</code> header matching <code>^[a-zA-Z0-9._-]{1,64}$</code>.</p>
+          </div>
+
+          <div class="code-block">
+            <div class="code-header"><span>ApiErrorResponse Example (400 VALIDATION_FAILED)</span><button class="copy-btn" type="button">Copy</button></div>
+            <pre><code>{
+  "timestamp": "2026-12-31T22:10:00Z",
+  "status": 400,
+  "error": "Bad Request",
+  "errorCode": "VALIDATION_FAILED",
+  "message": "Request validation failed.",
+  "path": "/docmind/api/v1/chat/ask",
+  "traceId": "8f2b5a1e-9c3d-4e7f-8a1b-2c3d4e5f6a7b",
+  "fieldErrors": [
+    { "field": "message", "rejectedValue": "", "message": "must not be blank" }
+  ]
+}</code></pre>
+          </div>
+
+          <div class="table-toolbar">
+            <div class="filter-pills">
+              <button class="chip-btn err-filter-btn active" data-err-filter="all" type="button">All (14)</button>
+              <button class="chip-btn err-filter-btn" data-err-filter="4xx" type="button">4xx Client (10)</button>
+              <button class="chip-btn err-filter-btn" data-err-filter="5xx" type="button">5xx Server / Upstream (4)</button>
+            </div>
+            <input class="inline-input" id="errorFilter" type="search" placeholder="Filter error code or message..." aria-label="Filter error codes" />
+          </div>
+
+          <div class="table-card"><div class="table-scroll"><table id="errorTable">
+            <thead><tr><th>HTTP</th><th>ErrorCode</th><th>Default Safe Message</th><th>Typical Trigger</th></tr></thead>
+            <tbody>
+              <tr data-http-class="4xx"><td><span class="http-badge s-4xx">400</span></td><td><code>BAD_REQUEST</code></td><td>The request is invalid.</td><td>Malformed JSON, bad UUID, unsupported <code>sortBy</code>, reserved metadata key, reindex with 0 chunks</td></tr>
+              <tr data-http-class="4xx"><td><span class="http-badge s-4xx">400</span></td><td><code>VALIDATION_FAILED</code></td><td>Request validation failed.</td><td>Bean Validation failure (<code>@NotBlank</code>, <code>@Min/@Max</code> e.g. <code>size=101</code>)</td></tr>
+              <tr data-http-class="4xx"><td><span class="http-badge s-4xx">400</span></td><td><code>INVALID_FILE</code></td><td>The uploaded file is invalid or empty.</td><td>Empty file, traversal/null-byte filename, batch &gt; 10 files</td></tr>
+              <tr data-http-class="4xx"><td><span class="http-badge s-4xx">404</span></td><td><code>RESOURCE_NOT_FOUND</code></td><td>The requested resource was not found.</td><td>Unknown <code>documentId</code>, <code>conversationId</code>, or route</td></tr>
+              <tr data-http-class="4xx"><td><span class="http-badge s-4xx">405</span></td><td><code>METHOD_NOT_ALLOWED</code></td><td>HTTP method is not supported for this endpoint.</td><td>Wrong HTTP verb</td></tr>
+              <tr data-http-class="4xx"><td><span class="http-badge s-4xx">409</span></td><td><code>DUPLICATE_DOCUMENT</code></td><td>A document with identical content already exists.</td><td>Matching SHA-256 checksum on upload</td></tr>
+              <tr data-http-class="4xx"><td><span class="http-badge s-4xx">409</span></td><td><code>DATA_INTEGRITY_VIOLATION</code></td><td>The operation violated a data integrity constraint.</td><td>DB constraint conflict (SQL details hidden)</td></tr>
+              <tr data-http-class="4xx"><td><span class="http-badge s-4xx">413</span></td><td><code>FILE_SIZE_EXCEEDED</code></td><td>The uploaded file exceeds the maximum allowed size.</td><td>File &gt; 25 MB or request &gt; 50 MB</td></tr>
+              <tr data-http-class="4xx"><td><span class="http-badge s-4xx">415</span></td><td><code>UNSUPPORTED_FILE_TYPE</code></td><td>The uploaded file type is not supported.</td><td>Disallowed extension, spoofed MIME/magic bytes, bad DOCX archive</td></tr>
+              <tr data-http-class="4xx"><td><span class="http-badge s-4xx">415</span></td><td><code>UNSUPPORTED_MEDIA_TYPE</code></td><td>The request media type is not supported.</td><td>Missing/wrong <code>Content-Type</code> header</td></tr>
+              <tr data-http-class="5xx"><td><span class="http-badge s-5xx">500</span></td><td><code>DOCUMENT_PROCESSING_FAILED</code></td><td>Failed to process the document.</td><td>Corrupt PDF/DOCX/CSV or zero extractable text</td></tr>
+              <tr data-http-class="5xx"><td><span class="http-badge s-5xx">500</span></td><td><code>INTERNAL_ERROR</code></td><td>An unexpected internal error occurred.</td><td>Fallback unhandled exception (no leak)</td></tr>
+              <tr data-http-class="5xx"><td><span class="http-badge s-5xx">502</span></td><td><code>VECTOR_STORE_ERROR</code></td><td>A vector store operation failed.</td><td>Embedding/pgvector failure on upload, search, chunk read, or metadata sync</td></tr>
+              <tr data-http-class="5xx"><td><span class="http-badge s-5xx">502</span></td><td><code>AI_SERVICE_ERROR</code></td><td>The AI service failed to process the request.</td><td>OpenAI chat failure / invalid key / rate limit</td></tr>
+            </tbody>
+          </table></div></div>
+        </section>
+
+        <!-- 10. END-TO-END TESTING GUIDE -->
+        <section class="doc-section reveal" id="testing">
+          <div class="section-header">
+            <div class="section-kicker">Sample Data, Postman &amp; CI</div>
+            <h2>End-to-End Testing Guide</h2>
+            <p class="section-desc">Use the bundled AcmeCloud sample corpus in <code>data/</code> and Postman v2.1.0 collections in <code>api-collection/</code> to exercise every endpoint end-to-end.</p>
+          </div>
+
+          <div class="card-grid-2">
+            <div class="card">
+              <h4>Sample Corpus (<code>data/</code>)</h4>
+              <p style="margin-bottom:8px;">All 5 supported formats contain cohesive fictional facts about <strong>AcmeCloud</strong> for cross-format RAG testing:</p>
+              <ul style="margin:0; padding-left:18px; font-size:13px; color:var(--text-muted);">
+                <li><code>acmecloud-architecture-guide.pdf</code> — regions, 99.95% SLA, HNSW tuning</li>
+                <li><code>acmecloud-security-policy.docx</code> — AES-256/TLS 1.3, 90-day rotation, 15m SLA</li>
+                <li><code>acmecloud-onboarding-notes.txt</code> — dev setup, escalation, contacts</li>
+                <li><code>acmecloud-rag-faq.md</code> — chunking, thresholds, prompt-injection defense</li>
+                <li><code>acmecloud-service-catalog.csv</code> — RFC-4180 catalog with quoted commas</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h4>Postman Collections (<code>api-collection/</code>)</h4>
+              <p style="margin-bottom:8px;">Import all JSON files + select the <strong>DocMind-Local</strong> environment:</p>
+              <ul style="margin:0; padding-left:18px; font-size:13px; color:var(--text-muted);">
+                <li><code>DocMind-Local.postman_environment.json</code></li>
+                <li><code>DocMind-Health-And-Docs.postman_collection.json</code></li>
+                <li><code>DocMind-Document-Management.postman_collection.json</code></li>
+                <li><code>DocMind-AI-Chat-RAG.postman_collection.json</code></li>
+              </ul>
+              <p style="margin-top:8px; font-size:12.5px;">Collection test scripts automatically verify status codes, <code>traceId</code> on errors, and save <code>documentId</code> / <code>conversationId</code> variables for chained requests.</p>
+            </div>
+          </div>
+
+          <h3>Recommended E2E Sequence &amp; Automated Test Suite</h3>
+          <div class="table-card"><div class="table-scroll"><table>
+            <thead><tr><th>Step / Test Class</th><th>Coverage</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>1. Health &amp; Docs</td><td><code>GET /actuator/health</code> (UP), <code>/v3/api-docs</code>, <code>/swagger-ui.html</code></td><td><span class="ep-status">200</span></td></tr>
+              <tr><td>2. Ingest &amp; Dedupe</td><td>Upload PDF &rarr; 201; re-upload same PDF &rarr; 409; batch remaining 4 formats &rarr; 201</td><td><span class="ep-status">201 / 409</span></td></tr>
+              <tr><td>3. Inspect &amp; Manage</td><td>List/filter, get by ID, inspect chunks, semantic search, PATCH metadata, reindex</td><td><span class="ep-status">200</span></td></tr>
+              <tr><td>4. Chat &amp; Streaming</td><td><code>/chat/ask</code>, <code>/chat/stream</code> (SSE), <code>/chat/direct</code>, list/get/delete conversation</td><td><span class="ep-status">200 / SSE</span></td></tr>
+              <tr><td>5. Negative Checklist</td><td>Bad UUID (400), missing ID (404), <code>size=101</code> (400), blank query/message (400), spoofed <code>.exe</code> as <code>.pdf</code> (415)</td><td><span class="ep-status">4xx + traceId</span></td></tr>
+              <tr><td><code>mvn test</code> (CI)</td><td><code>FileValidationUtilTest</code> (15) + <code>DocumentControllerTest</code> (13) + <code>GlobalExceptionHandlerTest</code> (12) + <code>ChatControllerTest</code> (10) + <code>DocMindBackendTests</code> (1 Testcontainers)</td><td><span class="ep-status">51 / 51 PASS</span></td></tr>
+            </tbody>
+          </table></div></div>
+        </section>
+
+        <!-- 11. TROUBLESHOOTING FAQ -->
+        <section class="doc-section reveal" id="faq">
+          <div class="section-header">
+            <div class="section-kicker">Common Gotchas</div>
+            <h2>Troubleshooting FAQ</h2>
+            <p class="section-desc">Quick fixes for the most common local development and deployment issues.</p>
+          </div>
+
+          <details class="faq-item" open>
+            <summary>PostgreSQL 17 error: invalid value for parameter "TimeZone": "Asia/Calcutta"</summary>
+            <div class="faq-body"><p>Older JVM installations on Windows report legacy timezone ID <code>Asia/Calcutta</code>, which PostgreSQL 17 rejects (expects <code>Asia/Kolkata</code> or <code>UTC</code>). Pass <code>-Duser.timezone=UTC</code> when launching Maven/IDE (Surefire already sets this automatically in <code>pom.xml</code>).</p></div>
+          </details>
+          <details class="faq-item">
+            <summary>Port 5434 or 8081 is already in use</summary>
+            <div class="faq-body"><p>Override <code>DB_PORT</code> (and matching <code>DB_URL</code>) or <code>SERVER_PORT</code> in <code>.env</code>, then restart Docker Compose / Spring Boot.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary>init.sql didn't run or pgvector extension is missing</summary>
+            <div class="faq-body"><p>PostgreSQL only runs <code>/docker-entrypoint-initdb.d/init.sql</code> when initializing an empty data volume. Run <code>docker compose down -v &amp;&amp; docker compose up -d</code> to recreate the volume cleanly.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary>Upload / search / chat returns HTTP 502 (VECTOR_STORE_ERROR or AI_SERVICE_ERROR)</summary>
+            <div class="faq-body"><p>In <code>dev</code> profile, <code>OPENAI_API_KEY</code> falls back to <code>demo_key</code>. Set a valid OpenAI API key in <code>.env</code>, ensure your shell/IDE actually exported it into the process environment, and confirm outbound access to OpenAI.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary>Embedding dimension mismatch error in pgvector</summary>
+            <div class="faq-body"><p><code>spring.ai.vectorstore.pgvector.dimensions</code> is <code>1536</code> (matching <code>text-embedding-3-small</code>). If you switch to a different embedding model (e.g., 3072 dims), update <code>dimensions</code> and recreate the <code>vector_store</code> table.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary>Antigravity / VS Code Java Language Server shows stale compile errors</summary>
+            <div class="faq-body"><p>Run <code>mvn clean test-compile</code> in terminal, then trigger <em>Java: Clean Java Language Server Workspace</em> from the Command Palette.</p></div>
+          </details>
+        </section>
+
+        <footer class="doc-footer">
+          <div>DocMind Backend v1.0.0 &middot; Java 21 &middot; Spring Boot 4.2.1 &middot; Spring AI 2.1.1 &middot; PostgreSQL 17 + pgvector</div>
+          <a class="back-top" href="#top">&uarr; Back to top</a>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

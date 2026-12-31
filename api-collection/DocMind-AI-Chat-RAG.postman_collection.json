@@ -1,0 +1,560 @@
+{
+  "info": {
+    "name": "DocMind - AI Chat & RAG",
+    "description": "Complete Postman v2.1.0 collection for all 6 ChatController endpoints (ask, stream SSE, direct, list/get/delete conversations) plus a multi-turn follow-up and negative/validation tests.\n\n**Base URL:** `{{baseUrl}}` (default `http://localhost:8081/docmind/api/v1`)\n**Note:** OpenAI-backed endpoints require a valid `OPENAI_API_KEY`; otherwise they cleanly return HTTP `502` (`AI_SERVICE_ERROR` or `VECTOR_STORE_ERROR`).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const traceHeader = pm.response.headers.get('X-Trace-Id');",
+          "if (traceHeader) {",
+          "    pm.environment.set('traceId', traceHeader);",
+          "}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Chat & RAG Endpoints",
+      "item": [
+        {
+          "name": "01 - Ask RAG Question (New Conversation)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Response matches ChatResponse schema', function () {",
+                  "    pm.expect(body).to.have.property('conversationId').that.is.a('string');",
+                  "    pm.expect(body).to.have.property('messageId').that.is.a('string');",
+                  "    pm.expect(body).to.have.property('answer').that.is.a('string').and.not.empty;",
+                  "    pm.expect(body).to.have.property('model').that.is.a('string');",
+                  "    pm.expect(body).to.have.property('sources').that.is.an('array');",
+                  "    pm.expect(body).to.have.property('timestamp').that.is.a('string');",
+                  "});",
+                  "if (body && body.conversationId) {",
+                  "    pm.environment.set('conversationId', body.conversationId);",
+                  "    console.log('Saved conversationId:', body.conversationId);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"What is AcmeCloud's uptime SLA, encryption standard, and key rotation period?\",\n  \"topK\": 5,\n  \"similarityThreshold\": 0.2,\n  \"systemPrompt\": \"Answer concisely using bullet points.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chat/ask",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chat",
+                "ask"
+              ]
+            },
+            "description": "Executes a prompt-injection-resistant RAG query across indexed documents. Generates a new `conversationId` UUID and saves it into the Postman environment for follow-up turns."
+          },
+          "response": []
+        },
+        {
+          "name": "02 - Ask RAG Follow-Up (Existing Conversation)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Continues the same conversationId', function () {",
+                  "    pm.expect(body).to.have.property('conversationId', pm.environment.get('conversationId'));",
+                  "    pm.expect(body).to.have.property('answer').that.is.a('string').and.not.empty;",
+                  "    pm.expect(body).to.have.property('sources').that.is.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"conversationId\": \"{{conversationId}}\",\n  \"message\": \"Which team owns the API gateway and what is our incident response SLA?\",\n  \"topK\": 5,\n  \"similarityThreshold\": 0.2\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chat/ask",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chat",
+                "ask"
+              ]
+            },
+            "description": "Demonstrates multi-turn RAG using bounded conversation history (last 10 messages). Optionally add `\"documentIds\": [\"{{documentId}}\"]` to scope retrieval to specific documents (max 50 IDs)."
+          },
+          "response": []
+        },
+        {
+          "name": "03 - Stream RAG Answer (SSE)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Content-Type is text/event-stream', function () {",
+                  "    const ct = pm.response.headers.get('Content-Type') || '';",
+                  "    pm.expect(ct).to.include('text/event-stream');",
+                  "});",
+                  "const raw = pm.response.text();",
+                  "pm.test('SSE stream contains metadata and terminal event (done or error)', function () {",
+                  "    const hasDone = raw.includes('event:done') || raw.includes('event: done');",
+                  "    const hasMeta = raw.includes('event:metadata') || raw.includes('event: metadata');",
+                  "    const hasError = raw.includes('event:error') || raw.includes('event: error');",
+                  "    pm.expect(hasMeta || hasError).to.be.true;",
+                  "    pm.expect(hasDone || hasError).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "text/event-stream"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Summarize how AcmeCloud configures pgvector HNSW indexes.\",\n  \"topK\": 5,\n  \"similarityThreshold\": 0.2\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chat/stream",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chat",
+                "stream"
+              ]
+            },
+            "description": "Streams Server-Sent Events in order: `event:metadata` (conversationId, model, sources), `event:token` (text chunks), and `event:done` (persisted messageId). Runtime retrieval/LLM failures emit `event:error` with `{errorCode, message}`."
+          },
+          "response": []
+        },
+        {
+          "name": "04 - Direct LLM Chat (No RAG)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Direct chat returns answer with empty sources list', function () {",
+                  "    pm.expect(body).to.have.property('conversationId').that.is.a('string');",
+                  "    pm.expect(body).to.have.property('messageId').that.is.a('string');",
+                  "    pm.expect(body).to.have.property('answer').that.is.a('string').and.not.empty;",
+                  "    pm.expect(body).to.have.property('sources').that.is.an('array').with.lengthOf(0);",
+                  "});",
+                  "if (!pm.environment.get('conversationId') && body.conversationId) {",
+                  "    pm.environment.set('conversationId', body.conversationId);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Explain cosine similarity in one concise sentence.\",\n  \"systemPrompt\": \"Keep the answer beginner-friendly.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chat/direct",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chat",
+                "direct"
+              ]
+            },
+            "description": "Sends a prompt directly to the configured LLM without vector store retrieval. Still enforces bounded history and persists both turns with `sources: []`."
+          },
+          "response": []
+        },
+        {
+          "name": "05 - List Conversations",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Returns PageResponse of ConversationSummaryResponse', function () {",
+                  "    pm.expect(body).to.have.property('content').that.is.an('array');",
+                  "    pm.expect(body).to.have.property('page').that.is.a('number');",
+                  "    pm.expect(body).to.have.property('size').that.is.a('number');",
+                  "    pm.expect(body).to.have.property('totalElements').that.is.a('number');",
+                  "    if (body.content.length > 0) {",
+                  "        pm.expect(body.content[0]).to.have.property('conversationId');",
+                  "        pm.expect(body.content[0]).to.have.property('titlePreview');",
+                  "        pm.expect(body.content[0]).to.have.property('messageCount');",
+                  "        pm.expect(body.content[0]).to.have.property('lastMessageAt');",
+                  "    }",
+                  "});",
+                  "if (!pm.environment.get('conversationId') && body.content.length > 0) {",
+                  "    pm.environment.set('conversationId', body.content[0].conversationId);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/chat/conversations?page=0&size=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chat",
+                "conversations"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "20",
+                  "description": "Allowed range: 1 to 100"
+                }
+              ]
+            },
+            "description": "Returns paginated conversation summaries ordered by most recent message timestamp descending (`size` strictly validated `1..100`)."
+          },
+          "response": []
+        },
+        {
+          "name": "06 - Get Conversation History",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Returns chronological array of ChatMessageResponse', function () {",
+                  "    pm.expect(body).to.be.an('array').with.length.above(0);",
+                  "    body.forEach(msg => {",
+                  "        pm.expect(msg).to.have.property('id');",
+                  "        pm.expect(msg).to.have.property('conversationId', pm.environment.get('conversationId'));",
+                  "        pm.expect(msg).to.have.property('role').that.is.oneOf(['USER', 'ASSISTANT', 'SYSTEM']);",
+                  "        pm.expect(msg).to.have.property('content');",
+                  "        pm.expect(msg).to.have.property('createdAt');",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/chat/conversations/{{conversationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chat",
+                "conversations",
+                "{{conversationId}}"
+              ]
+            },
+            "description": "Returns all persisted messages for `{{conversationId}}` in chronological ascending order, including attached RAG source citations."
+          },
+          "response": []
+        },
+        {
+          "name": "07 - Delete Conversation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Conversation deleted cleanly', function () {",
+                  "    pm.expect(body).to.have.property('id', pm.environment.get('conversationId'));",
+                  "    pm.expect(body).to.have.property('deleted', true);",
+                  "    pm.expect(body).to.have.property('message').that.is.a('string');",
+                  "});",
+                  "pm.environment.unset('conversationId');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/chat/conversations/{{conversationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chat",
+                "conversations",
+                "{{conversationId}}"
+              ]
+            },
+            "description": "Deletes all persisted messages belonging to `{{conversationId}}` and clears the environment variable."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Negative & Edge-Case Tests",
+      "item": [
+        {
+          "name": "ERR - Blank Chat Message (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400 Bad Request', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('ApiErrorResponse reports VALIDATION_FAILED with fieldErrors', function () {",
+                  "    pm.expect(body).to.have.property('status', 400);",
+                  "    pm.expect(body).to.have.property('errorCode', 'VALIDATION_FAILED');",
+                  "    pm.expect(body).to.have.property('traceId').that.is.a('string').and.not.empty;",
+                  "    pm.expect(body).to.have.property('fieldErrors').that.is.an('array').with.length.above(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"   \"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chat/ask",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chat",
+                "ask"
+              ]
+            },
+            "description": "Verifies `@NotBlank` validation on `ChatRequest.message` returns HTTP 400 `VALIDATION_FAILED`."
+          },
+          "response": []
+        },
+        {
+          "name": "ERR - List Conversations Size > 100 (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400 Bad Request', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('ApiErrorResponse reports VALIDATION_FAILED with traceId', function () {",
+                  "    pm.expect(body).to.have.property('status', 400);",
+                  "    pm.expect(body).to.have.property('errorCode', 'VALIDATION_FAILED');",
+                  "    pm.expect(body).to.have.property('traceId').that.is.a('string').and.not.empty;",
+                  "    pm.expect(body).to.have.property('fieldErrors').that.is.an('array').with.length.above(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/chat/conversations?page=0&size=101",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chat",
+                "conversations"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "101"
+                }
+              ]
+            },
+            "description": "Verifies strict `@Max(100)` enforcement on `GET /chat/conversations`."
+          },
+          "response": []
+        },
+        {
+          "name": "ERR - Get Unknown Conversation (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 404 Not Found', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('ApiErrorResponse reports RESOURCE_NOT_FOUND with traceId', function () {",
+                  "    pm.expect(body).to.have.property('status', 404);",
+                  "    pm.expect(body).to.have.property('errorCode', 'RESOURCE_NOT_FOUND');",
+                  "    pm.expect(body).to.have.property('traceId').that.is.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/chat/conversations/{{missingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chat",
+                "conversations",
+                "{{missingId}}"
+              ]
+            },
+            "description": "Verifies fetching a nonexistent conversation UUID returns HTTP 404 `RESOURCE_NOT_FOUND`."
+          },
+          "response": []
+        },
+        {
+          "name": "ERR - Delete Unknown Conversation (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 404 Not Found', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('ApiErrorResponse reports RESOURCE_NOT_FOUND with traceId', function () {",
+                  "    pm.expect(body).to.have.property('status', 404);",
+                  "    pm.expect(body).to.have.property('errorCode', 'RESOURCE_NOT_FOUND');",
+                  "    pm.expect(body).to.have.property('traceId').that.is.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/chat/conversations/{{missingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chat",
+                "conversations",
+                "{{missingId}}"
+              ]
+            },
+            "description": "Verifies deleting a nonexistent conversation UUID returns HTTP 404 `RESOURCE_NOT_FOUND`."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,784 @@
+{
+  "info": {
+    "name": "DocMind - Document Management",
+    "description": "Complete Postman v2.1.0 collection for all 10 DocumentController endpoints plus negative/validation edge cases.\n\n**Base URL:** `{{baseUrl}}` (default `http://localhost:8081/docmind/api/v1`)\n**Sample Files:** Located in `data/acmecloud-*` at the repository root. If Postman cannot resolve relative paths, re-select the file manually in the Body → form-data tab.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const traceHeader = pm.response.headers.get('X-Trace-Id');",
+          "if (traceHeader) {",
+          "    pm.environment.set('traceId', traceHeader);",
+          "}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Document Endpoints",
+      "item": [
+        {
+          "name": "01 - Upload Document (PDF + Metadata)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201 Created', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Response matches DocumentUploadResponse schema', function () {",
+                  "    pm.expect(body).to.have.property('id').that.is.a('string');",
+                  "    pm.expect(body).to.have.property('filename').that.is.a('string');",
+                  "    pm.expect(body).to.have.property('contentType').that.is.a('string');",
+                  "    pm.expect(body).to.have.property('fileExtension', 'pdf');",
+                  "    pm.expect(body).to.have.property('checksumSha256').that.is.a('string');",
+                  "    pm.expect(body).to.have.property('chunkCount').that.is.a('number');",
+                  "    pm.expect(body).to.have.property('status', 'INDEXED');",
+                  "});",
+                  "if (body && body.id) {",
+                  "    pm.environment.set('documentId', body.id);",
+                  "    console.log('Saved documentId:', body.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "data/acmecloud-architecture-guide.pdf",
+                  "description": "Select <repo-root>/data/acmecloud-architecture-guide.pdf"
+                },
+                {
+                  "key": "metadata",
+                  "value": "{\"product\":\"AcmeCloud\",\"department\":\"architecture\",\"year\":2026}",
+                  "type": "text",
+                  "description": "Optional JSON object string for custom metadata (reserved keys cannot be overridden)."
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/documents",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "documents"
+              ]
+            },
+            "description": "Uploads and indexes a single document (pdf, docx, txt, md, csv; max 25 MB). Validates extension, filename safety, magic bytes via Apache Tika, SHA-256 duplicate check, chunks content, and stores embeddings in pgvector. Automatically saves `documentId` into the Postman environment."
+          },
+          "response": []
+        },
+        {
+          "name": "02 - Batch Upload Documents (DOCX, TXT, MD, CSV)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201 Created', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Returns array of DocumentUploadResponse items', function () {",
+                  "    pm.expect(body).to.be.an('array').with.length.above(0);",
+                  "    body.forEach(item => {",
+                  "        pm.expect(item).to.have.property('id');",
+                  "        pm.expect(item).to.have.property('filename');",
+                  "        pm.expect(item).to.have.property('status', 'INDEXED');",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "files",
+                  "type": "file",
+                  "src": "data/acmecloud-security-policy.docx",
+                  "description": "Select <repo-root>/data/acmecloud-security-policy.docx"
+                },
+                {
+                  "key": "files",
+                  "type": "file",
+                  "src": "data/acmecloud-onboarding-notes.txt",
+                  "description": "Select <repo-root>/data/acmecloud-onboarding-notes.txt"
+                },
+                {
+                  "key": "files",
+                  "type": "file",
+                  "src": "data/acmecloud-rag-faq.md",
+                  "description": "Select <repo-root>/data/acmecloud-rag-faq.md"
+                },
+                {
+                  "key": "files",
+                  "type": "file",
+                  "src": "data/acmecloud-service-catalog.csv",
+                  "description": "Select <repo-root>/data/acmecloud-service-catalog.csv"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/documents/batch",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "documents",
+                "batch"
+              ]
+            },
+            "description": "Batch-uploads up to 10 documents using repeated `files` multipart parts. Fails fast on the first invalid or duplicate file."
+          },
+          "response": []
+        },
+        {
+          "name": "03 - List Documents (Paginated & Filtered)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Returns PageResponse structure', function () {",
+                  "    pm.expect(body).to.have.property('content').that.is.an('array');",
+                  "    pm.expect(body).to.have.property('page').that.is.a('number');",
+                  "    pm.expect(body).to.have.property('size').that.is.a('number');",
+                  "    pm.expect(body).to.have.property('totalElements').that.is.a('number');",
+                  "    pm.expect(body).to.have.property('totalPages').that.is.a('number');",
+                  "    pm.expect(body).to.have.property('first').that.is.a('boolean');",
+                  "    pm.expect(body).to.have.property('last').that.is.a('boolean');",
+                  "});",
+                  "if (!pm.environment.get('documentId') && body.content.length > 0) {",
+                  "    pm.environment.set('documentId', body.content[0].id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/documents?page=0&size=20&sortBy=createdAt&sortDir=desc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "documents"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "20",
+                  "description": "Allowed range: 1 to 100"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "createdAt",
+                  "description": "Allowlist: createdAt, updatedAt, filename, fileSize, chunkCount, status"
+                },
+                {
+                  "key": "sortDir",
+                  "value": "desc",
+                  "description": "asc or desc"
+                },
+                {
+                  "key": "status",
+                  "value": "INDEXED",
+                  "disabled": true,
+                  "description": "Optional: PROCESSING, INDEXED, FAILED"
+                },
+                {
+                  "key": "contentType",
+                  "value": "application/pdf",
+                  "disabled": true,
+                  "description": "Optional MIME type filter"
+                },
+                {
+                  "key": "search",
+                  "value": "architecture",
+                  "disabled": true,
+                  "description": "Optional case-insensitive filename substring search"
+                }
+              ]
+            },
+            "description": "Lists tracked documents with pagination, safe sort allowlisting, and optional filters (`status`, `contentType`, `search`)."
+          },
+          "response": []
+        },
+        {
+          "name": "04 - Get Document Details",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Returns matching DocumentResponse', function () {",
+                  "    pm.expect(body).to.have.property('id', pm.environment.get('documentId'));",
+                  "    pm.expect(body).to.have.property('filename').that.is.a('string');",
+                  "    pm.expect(body).to.have.property('checksumSha256').that.is.a('string');",
+                  "    pm.expect(body).to.have.property('status').that.is.a('string');",
+                  "    pm.expect(body).to.have.property('chunkCount').that.is.a('number');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/documents/{{documentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "documents",
+                "{{documentId}}"
+              ]
+            },
+            "description": "Retrieves metadata, status, checksum, and chunk count for the document stored in `{{documentId}}`."
+          },
+          "response": []
+        },
+        {
+          "name": "05 - List Document Chunks",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Returns paginated DocumentChunkResponse items', function () {",
+                  "    pm.expect(body).to.have.property('content').that.is.an('array');",
+                  "    pm.expect(body).to.have.property('totalElements').that.is.a('number');",
+                  "    if (body.content.length > 0) {",
+                  "        pm.expect(body.content[0]).to.have.property('chunkId');",
+                  "        pm.expect(body.content[0]).to.have.property('documentId', pm.environment.get('documentId'));",
+                  "        pm.expect(body.content[0]).to.have.property('content');",
+                  "        pm.expect(body.content[0]).to.have.property('metadata').that.is.an('object');",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/documents/{{documentId}}/chunks?page=0&size=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "documents",
+                "{{documentId}}",
+                "chunks"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10",
+                  "description": "Allowed range: 1 to 100"
+                }
+              ]
+            },
+            "description": "Inspects paginated text chunks and JSON metadata stored in pgvector for `{{documentId}}`."
+          },
+          "response": []
+        },
+        {
+          "name": "06 - Semantic Search",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Returns array of DocumentSearchResultResponse items', function () {",
+                  "    pm.expect(body).to.be.an('array');",
+                  "    if (body.length > 0) {",
+                  "        pm.expect(body[0]).to.have.property('chunkId');",
+                  "        pm.expect(body[0]).to.have.property('documentId');",
+                  "        pm.expect(body[0]).to.have.property('content');",
+                  "        pm.expect(body[0]).to.have.property('metadata');",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"What is AcmeCloud's uptime SLA and pgvector HNSW tuning?\",\n  \"topK\": 5,\n  \"similarityThreshold\": 0.2\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/documents/search",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "documents",
+                "search"
+              ]
+            },
+            "description": "Performs cosine vector similarity search across all indexed documents. To restrict scope to specific documents, add `\"documentIds\": [\"{{documentId}}\"]` (max 50 UUIDs, `topK` 1-50, `similarityThreshold` 0.0-1.0)."
+          },
+          "response": []
+        },
+        {
+          "name": "07 - Update Document Metadata",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Custom metadata updated on DocumentResponse', function () {",
+                  "    pm.expect(body).to.have.property('id', pm.environment.get('documentId'));",
+                  "    pm.expect(body).to.have.property('metadata').that.is.an('object');",
+                  "    pm.expect(body.metadata).to.have.property('classification', 'internal');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"metadata\": {\n    \"product\": \"AcmeCloud\",\n    \"department\": \"platform-architecture\",\n    \"classification\": \"internal\",\n    \"reviewedBy\": \"docmind-qa\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/documents/{{documentId}}/metadata",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "documents",
+                "{{documentId}}",
+                "metadata"
+              ]
+            },
+            "description": "Replaces custom metadata on the document entity and syncs JSONB metadata in pgvector. Reserved keys (`documentId`, `filename`, `contentType`, `fileExtension`, `chunkIndex`, `uploadedAt`) cannot be overwritten."
+          },
+          "response": []
+        },
+        {
+          "name": "08 - Reindex Document Embeddings",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Returns ReindexResponse', function () {",
+                  "    pm.expect(body).to.have.property('documentId', pm.environment.get('documentId'));",
+                  "    pm.expect(body).to.have.property('previousChunkCount').that.is.a('number');",
+                  "    pm.expect(body).to.have.property('newChunkCount').that.is.a('number');",
+                  "    pm.expect(body).to.have.property('status', 'INDEXED');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/documents/{{documentId}}/reindex",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "documents",
+                "{{documentId}}",
+                "reindex"
+              ]
+            },
+            "description": "Re-reads existing chunk text from pgvector, re-splits using current chunk settings, embeds fresh vectors, swaps old chunks out safely, and updates `chunkCount`."
+          },
+          "response": []
+        },
+        {
+          "name": "09 - Delete Document Embeddings Only",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Embeddings removed while keeping document record', function () {",
+                  "    pm.expect(body).to.have.property('id', pm.environment.get('documentId'));",
+                  "    pm.expect(body).to.have.property('deleted', true);",
+                  "    pm.expect(body).to.have.property('embeddingsRemoved').that.is.a('number');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/documents/{{documentId}}/embeddings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "documents",
+                "{{documentId}}",
+                "embeddings"
+              ]
+            },
+            "description": "Removes all pgvector embeddings for `{{documentId}}` while keeping the metadata record (`chunkCount` is reset to `0`). Run this only when finished testing RAG/reindex on this document!"
+          },
+          "response": []
+        },
+        {
+          "name": "10 - Delete Document & Embeddings",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Document and embeddings deleted', function () {",
+                  "    pm.expect(body).to.have.property('id', pm.environment.get('documentId'));",
+                  "    pm.expect(body).to.have.property('deleted', true);",
+                  "});",
+                  "pm.environment.unset('documentId');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/documents/{{documentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "documents",
+                "{{documentId}}"
+              ]
+            },
+            "description": "Atomically deletes all pgvector embeddings and the PostgreSQL `documents` row for `{{documentId}}`, then clears the environment variable."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Negative & Edge-Case Tests",
+      "item": [
+        {
+          "name": "ERR - Invalid UUID Format (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400 Bad Request', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('ApiErrorResponse contains errorCode and traceId', function () {",
+                  "    pm.expect(body).to.have.property('status', 400);",
+                  "    pm.expect(body).to.have.property('errorCode', 'BAD_REQUEST');",
+                  "    pm.expect(body).to.have.property('traceId').that.is.a('string').and.not.empty;",
+                  "    pm.expect(body).to.have.property('path').that.includes('/documents/not-a-valid-uuid');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/documents/not-a-valid-uuid",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "documents",
+                "not-a-valid-uuid"
+              ]
+            },
+            "description": "Verifies malformed UUID path variables return standardized HTTP 400 `ApiErrorResponse` with `traceId`."
+          },
+          "response": []
+        },
+        {
+          "name": "ERR - Document Not Found (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 404 Not Found', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('ApiErrorResponse reports RESOURCE_NOT_FOUND with traceId', function () {",
+                  "    pm.expect(body).to.have.property('status', 404);",
+                  "    pm.expect(body).to.have.property('errorCode', 'RESOURCE_NOT_FOUND');",
+                  "    pm.expect(body).to.have.property('traceId').that.is.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/documents/{{missingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "documents",
+                "{{missingId}}"
+              ]
+            },
+            "description": "Verifies missing document UUID returns HTTP 404 `RESOURCE_NOT_FOUND`."
+          },
+          "response": []
+        },
+        {
+          "name": "ERR - Blank Search Query (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400 Bad Request', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('ApiErrorResponse reports VALIDATION_FAILED with fieldErrors', function () {",
+                  "    pm.expect(body).to.have.property('status', 400);",
+                  "    pm.expect(body).to.have.property('errorCode', 'VALIDATION_FAILED');",
+                  "    pm.expect(body).to.have.property('traceId').that.is.a('string').and.not.empty;",
+                  "    pm.expect(body).to.have.property('fieldErrors').that.is.an('array').with.length.above(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"   \",\n  \"topK\": 5\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/documents/search",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "documents",
+                "search"
+              ]
+            },
+            "description": "Verifies blank `query` triggers Jakarta Validation and returns HTTP 400 with `fieldErrors`."
+          },
+          "response": []
+        },
+        {
+          "name": "ERR - List Documents Size > 100 (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400 Bad Request', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('ApiErrorResponse reports VALIDATION_FAILED with traceId', function () {",
+                  "    pm.expect(body).to.have.property('status', 400);",
+                  "    pm.expect(body).to.have.property('errorCode', 'VALIDATION_FAILED');",
+                  "    pm.expect(body).to.have.property('traceId').that.is.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/documents?page=0&size=101",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "documents"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "101"
+                }
+              ]
+            },
+            "description": "Verifies `@Max(100)` pagination enforcement on `GET /documents`."
+          },
+          "response": []
+        },
+        {
+          "name": "ERR - Malformed Metadata JSON on Upload (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400 Bad Request', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('ApiErrorResponse reports BAD_REQUEST with traceId', function () {",
+                  "    pm.expect(body).to.have.property('status', 400);",
+                  "    pm.expect(body).to.have.property('errorCode', 'BAD_REQUEST');",
+                  "    pm.expect(body).to.have.property('traceId').that.is.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "data/acmecloud-onboarding-notes.txt",
+                  "description": "Select <repo-root>/data/acmecloud-onboarding-notes.txt"
+                },
+                {
+                  "key": "metadata",
+                  "value": "{not-valid-json",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/documents",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "documents"
+              ]
+            },
+            "description": "Verifies invalid JSON in the optional `metadata` form field is rejected cleanly with HTTP 400 `BAD_REQUEST`."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
