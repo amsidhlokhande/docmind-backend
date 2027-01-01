@@ -88,4 +88,4 @@ Postman stores relative `src` references (`data/acmecloud-*`) inside the multipa
     -d '{"message":"Summarize AcmeCloud SLA and pgvector setup.","topK":5,"similarityThreshold":0.2}'
   ```
 
-> **Note:** Endpoints that call OpenAI embeddings or chat (`upload`, `search`, `reindex`, `ask`, `stream`, `direct`) require a valid `OPENAI_API_KEY`. When running with a placeholder/demo key, the backend safely rejects them with HTTP `502` (`VECTOR_STORE_ERROR` or `AI_SERVICE_ERROR`) — or emits an `event:error` frame on `/chat/stream`.
+> **Note:** By default (`SPRING_PROFILES_ACTIVE=ollama`), embedding/chat endpoints call local Ollama (`http://localhost:11434/v1`, `llama3.2` + `nomic-embed-text`, 768 dims). If you switch to `dev`/`prod` (OpenAI), a funded `OPENAI_API_KEY` is required. When the AI backend is unreachable or rejects credentials/quota, the backend safely returns HTTP `502` (`VECTOR_STORE_ERROR` or `AI_SERVICE_ERROR`) — or emits an `event:error` frame on `/chat/stream`.

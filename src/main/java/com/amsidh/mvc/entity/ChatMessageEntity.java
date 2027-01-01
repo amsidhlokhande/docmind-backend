@@ -1,4 +1,4 @@
-package com.amsidh.mvc.model;
+package com.amsidh.mvc.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

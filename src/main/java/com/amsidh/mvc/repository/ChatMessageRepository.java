@@ -1,6 +1,6 @@
 package com.amsidh.mvc.repository;
 
-import com.amsidh.mvc.model.ChatMessageEntity;
+import com.amsidh.mvc.entity.ChatMessageEntity;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;

@@ -1,0 +1,27 @@
+# =============================================================================
+# Profile: ollama (DEFAULT) — 100% Free Local AI via Ollama's /v1 API
+# Zero Java / pom.xml changes: reuses spring-ai-starter-model-openai.
+# Common settings (server, datasource, rag, cors, openapi, logging) live in application.yaml.
+# =============================================================================
+
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: update
+
+  ai:
+    openai:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434/v1} # Must include /v1 for Spring AI 2.x openai-java SDK
+      api-key: ${OLLAMA_API_KEY:ollama}                      # Non-empty placeholder required by SDK; ignored by Ollama
+      timeout: 120s                                          # Allows cold model load on CPU
+      max-retries: 1
+      chat:
+        api: chat-completions                                # Kebab-case required by @ConditionalOnProperty in Spring AI 2.1.1
+        model: ${OLLAMA_CHAT_MODEL:llama3.2}
+      embedding:
+        model: ${OLLAMA_EMBEDDING_MODEL:nomic-embed-text}
+
+    vectorstore:
+      pgvector:
+        dimensions: 768         # Matches nomic-embed-text (1024 for mxbai-embed-large, 384 for all-minilm)
+        initialize-schema: true # Auto-creates public.vector_store on startup

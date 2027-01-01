@@ -364,7 +364,7 @@
     },
     {
       title: "LLM Generation / SSE Stream",
-      desc: "ChatClient invokes gpt-4o-mini (temperature 0.2). Streaming emits SSE events in order: metadata (conversationId, model, sources) -> token* -> done (or error). Upstream failures map cleanly to 502 AI_SERVICE_ERROR."
+      desc: "ChatClient invokes the configured model (default: llama3.2 via Ollama, or gpt-4o-mini via OpenAI; temperature 0.2). Streaming emits SSE events in order: metadata (conversationId, model, sources) -> token* -> done (or error). Upstream failures map cleanly to 502 AI_SERVICE_ERROR."
     },
     {
       title: "Persist History & Return Citations",

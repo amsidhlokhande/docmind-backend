@@ -1,6 +1,6 @@
 package com.amsidh.mvc.repository;
 
-import com.amsidh.mvc.model.DocumentEntity;
+import com.amsidh.mvc.entity.DocumentEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Repository;

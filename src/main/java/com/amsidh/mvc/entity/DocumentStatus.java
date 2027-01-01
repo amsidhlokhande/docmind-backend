@@ -1,4 +1,4 @@
-package com.amsidh.mvc.model;
+package com.amsidh.mvc.entity;
 
 /**
  * Lifecycle status of an ingested document in DocMind.

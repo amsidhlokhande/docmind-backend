@@ -1,5 +1,11 @@
-# Production Configuration
+# =============================================================================
+# Profile: prod — Hardened Production Overrides (OpenAI API)
+# Activate with: SPRING_PROFILES_ACTIVE=prod
+# Explicitly tightens secrets, DDL, Swagger, Actuator, logging, and CORS for production.
+# =============================================================================
+
 spring:
+  # Required in production — no defaults so startup fails fast if any secret is missing.
   datasource:
     url: ${DB_URL}
     username: ${DB_USERNAME}
@@ -15,39 +21,33 @@ spring:
       api-key: ${OPENAI_API_KEY}
       chat:
         model: ${OPENAI_CHAT_MODEL:gpt-4o-mini}
-        temperature: ${OPENAI_CHAT_TEMPERATURE:0.2}
       embedding:
-        model: ${OPENAI_EMBEDDING_MODEL:text-embedding-3-small}
+        model: ${OPENAI_EMBEDDING_MODEL:text-embedding-3-small} # Outputs 1536 dims (inherited from application.yaml)
 
     vectorstore:
       pgvector:
         initialize-schema: false
 
+# Disable Swagger UI and OpenAPI JSON in production.
 springdoc:
   api-docs:
     enabled: false
   swagger-ui:
     enabled: false
 
+# Restrict Actuator health details in production.
 management:
   endpoint:
     health:
       show-details: when-authorized
 
+# Tighten log verbosity in production (overrides DEBUG defaults in application.yaml).
 logging:
   level:
-    root: INFO
-    com.amsidh.mvc: INFO
-    org.springframework.ai: WARN
+    "[com.amsidh.mvc]": INFO
+    "[org.springframework.ai]": WARN
 
+# Deny cross-origin requests unless CORS_ALLOWED_ORIGINS is explicitly configured.
 app:
-  rag:
-    chunk-size: ${RAG_CHUNK_SIZE:500}
-    chunk-overlap: ${RAG_CHUNK_OVERLAP:50}
-    top-k: ${RAG_TOP_K:5}
-    similarity-threshold: ${RAG_SIMILARITY_THRESHOLD:0.0}
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:}
-    allowed-methods: ${CORS_ALLOWED_METHODS:GET,POST,PUT,PATCH,DELETE,OPTIONS}
-    allowed-headers: ${CORS_ALLOWED_HEADERS:Content-Type,Authorization,X-Trace-Id}
-    allow-credentials: ${CORS_ALLOW_CREDENTIALS:false}

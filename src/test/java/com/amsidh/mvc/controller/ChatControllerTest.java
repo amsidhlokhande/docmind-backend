@@ -8,7 +8,7 @@ import com.amsidh.mvc.dto.chat.SourceCitation;
 import com.amsidh.mvc.dto.common.DeleteResponse;
 import com.amsidh.mvc.dto.common.PageResponse;
 import com.amsidh.mvc.exception.ResourceNotFoundException;
-import com.amsidh.mvc.model.ChatRole;
+import com.amsidh.mvc.entity.ChatRole;
 import com.amsidh.mvc.service.ChatService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

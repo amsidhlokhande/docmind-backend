@@ -9,7 +9,7 @@ import com.amsidh.mvc.dto.document.DocumentSearchRequest;
 import com.amsidh.mvc.dto.document.DocumentSearchResultResponse;
 import com.amsidh.mvc.dto.document.DocumentUploadResponse;
 import com.amsidh.mvc.dto.document.ReindexResponse;
-import com.amsidh.mvc.model.DocumentStatus;
+import com.amsidh.mvc.entity.DocumentStatus;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;

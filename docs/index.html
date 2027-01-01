@@ -88,6 +88,7 @@
           <span class="nav-count">14</span>
         </a>
         <a class="nav-link" href="#testing" data-section="testing" data-keywords="postman sample data acmecloud junit testcontainers e2e">E2E Testing Guide</a>
+        <a class="nav-link" href="ollama-setup-guide.html" data-keywords="ollama local free llama3.2 nomic-embed-text offline setup">Local Ollama Setup Guide</a>
         <a class="nav-link" href="#faq" data-section="faq" data-keywords="troubleshooting timezone calcutta port 5434 8081 demo_key">Troubleshooting FAQ</a>
       </div>
     </aside>
@@ -137,8 +138,8 @@
                 <div class="stat-label">Validated File Formats (PDF/DOCX/TXT/MD/CSV)</div>
               </div>
               <div class="stat-card">
-                <div class="stat-value">1536</div>
-                <div class="stat-label">Embedding Dimensions (HNSW Cosine)</div>
+                <div class="stat-value">768 / 1536</div>
+                <div class="stat-label">Dims (Ollama Default / OpenAI)</div>
               </div>
               <div class="stat-card">
                 <div class="stat-value">14</div>
@@ -239,15 +240,15 @@
                 <!-- Data / External -->
                 <g class="svg-node">
                   <rect x="735" y="26" width="165" height="68" rx="12" fill="#0f2922" stroke="#10b981" stroke-width="1.5"/>
-                  <text x="817" y="53" fill="#34d399" text-anchor="middle" font-size="12.5" font-weight="700">OpenAI API</text>
-                  <text x="817" y="71" fill="#94a3b8" text-anchor="middle" font-size="10.5">gpt-4o-mini</text>
-                  <text x="817" y="85" fill="#94a3b8" text-anchor="middle" font-size="10.5">text-embedding-3-small</text>
+                  <text x="817" y="53" fill="#34d399" text-anchor="middle" font-size="12.5" font-weight="700">Ollama / OpenAI</text>
+                  <text x="817" y="71" fill="#94a3b8" text-anchor="middle" font-size="10.5">llama3.2 · gpt-4o-mini</text>
+                  <text x="817" y="85" fill="#94a3b8" text-anchor="middle" font-size="10.5">nomic-embed · text-emb-3</text>
                 </g>
                 <g class="svg-node">
                   <rect x="735" y="108" width="165" height="68" rx="12" fill="#172554" stroke="#38bdf8" stroke-width="1.5"/>
                   <text x="817" y="135" fill="#38bdf8" text-anchor="middle" font-size="12.5" font-weight="700">PgVector Store</text>
                   <text x="817" y="153" fill="#94a3b8" text-anchor="middle" font-size="10.5">vector_store (HNSW)</text>
-                  <text x="817" y="167" fill="#94a3b8" text-anchor="middle" font-size="10.5">1536 dims · Cosine</text>
+                  <text x="817" y="167" fill="#94a3b8" text-anchor="middle" font-size="10.5">768d / 1536d · Cosine</text>
                 </g>
                 <g class="svg-node">
                   <rect x="735" y="190" width="165" height="62" rx="12" fill="#1e1b4b" stroke="#818cf8" stroke-width="1.5"/>
@@ -283,7 +284,7 @@
                 <g class="svg-node"><rect x="282" y="34" width="110" height="72" rx="10" fill="#172033" stroke="#f59e0b" stroke-width="1.4"/><text x="337" y="64" fill="#f8fafc" text-anchor="middle" font-size="11.5" font-weight="700">3. Dedupe</text><text x="337" y="82" fill="#94a3b8" text-anchor="middle" font-size="10">Stream SHA-256</text><text x="337" y="96" fill="#94a3b8" text-anchor="middle" font-size="10">409 on Duplicate</text></g>
                 <g class="svg-node"><rect x="414" y="34" width="118" height="72" rx="10" fill="#172033" stroke="#38bdf8" stroke-width="1.4"/><text x="473" y="64" fill="#f8fafc" text-anchor="middle" font-size="11.5" font-weight="700">4. Parse</text><text x="473" y="82" fill="#94a3b8" text-anchor="middle" font-size="10">PDF · DOCX · TXT</text><text x="473" y="96" fill="#94a3b8" text-anchor="middle" font-size="10">MD · RFC-4180 CSV</text></g>
                 <g class="svg-node"><rect x="554" y="34" width="112" height="72" rx="10" fill="#172033" stroke="#818cf8" stroke-width="1.4"/><text x="610" y="64" fill="#f8fafc" text-anchor="middle" font-size="11.5" font-weight="700">5. Split</text><text x="610" y="82" fill="#94a3b8" text-anchor="middle" font-size="10">TokenTextSplitter</text><text x="610" y="96" fill="#94a3b8" text-anchor="middle" font-size="10">500 / 50 overlap</text></g>
-                <g class="svg-node"><rect x="688" y="34" width="104" height="72" rx="10" fill="#0f2922" stroke="#10b981" stroke-width="1.4"/><text x="740" y="64" fill="#34d399" text-anchor="middle" font-size="11.5" font-weight="700">6. Embed</text><text x="740" y="82" fill="#94a3b8" text-anchor="middle" font-size="10">OpenAI 1536d</text><text x="740" y="96" fill="#94a3b8" text-anchor="middle" font-size="10">+ Metadata</text></g>
+                <g class="svg-node"><rect x="688" y="34" width="104" height="72" rx="10" fill="#0f2922" stroke="#10b981" stroke-width="1.4"/><text x="740" y="64" fill="#34d399" text-anchor="middle" font-size="11.5" font-weight="700">6. Embed</text><text x="740" y="82" fill="#94a3b8" text-anchor="middle" font-size="10">768d / 1536d</text><text x="740" y="96" fill="#94a3b8" text-anchor="middle" font-size="10">+ Metadata</text></g>
                 <g class="svg-node"><rect x="814" y="34" width="96" height="72" rx="10" fill="#172554" stroke="#22d3ee" stroke-width="1.4"/><text x="862" y="64" fill="#22d3ee" text-anchor="middle" font-size="11.5" font-weight="700">7. Index</text><text x="862" y="82" fill="#94a3b8" text-anchor="middle" font-size="10">PgVector HNSW</text><text x="862" y="96" fill="#94a3b8" text-anchor="middle" font-size="10">INDEXED</text></g>
                 <path class="flow-line" d="M 120 70 L 140 70" stroke="#22d3ee" stroke-width="2" marker-end="url(#arr2)"/>
                 <path class="flow-line" d="M 260 70 L 280 70" stroke="#22d3ee" stroke-width="2" marker-end="url(#arr2)"/>
@@ -320,7 +321,7 @@
                 <g class="svg-node" data-step="1"><rect x="164" y="34" width="132" height="72" rx="10" fill="#172033" stroke="#818cf8" stroke-width="1.5"/><text x="230" y="64" fill="#f8fafc" text-anchor="middle" font-size="11.5" font-weight="700">2. History</text><text x="230" y="82" fill="#94a3b8" text-anchor="middle" font-size="10">Last 10 messages</text><text x="230" y="96" fill="#94a3b8" text-anchor="middle" font-size="10">Skip SYSTEM rows</text></g>
                 <g class="svg-node" data-step="2"><rect x="318" y="34" width="132" height="72" rx="10" fill="#172554" stroke="#38bdf8" stroke-width="1.5"/><text x="384" y="64" fill="#38bdf8" text-anchor="middle" font-size="11.5" font-weight="700">3. Vector Search</text><text x="384" y="82" fill="#94a3b8" text-anchor="middle" font-size="10">Cosine HNSW</text><text x="384" y="96" fill="#94a3b8" text-anchor="middle" font-size="10">documentIds filter</text></g>
                 <g class="svg-node" data-step="3"><rect x="472" y="34" width="132" height="72" rx="10" fill="#2a1d14" stroke="#f59e0b" stroke-width="1.5"/><text x="538" y="64" fill="#fbbf24" text-anchor="middle" font-size="11.5" font-weight="700">4. Guardrails</text><text x="538" y="82" fill="#94a3b8" text-anchor="middle" font-size="10">&lt;context&gt; Sandbox</text><text x="538" y="96" fill="#94a3b8" text-anchor="middle" font-size="10">Tag Neutralization</text></g>
-                <g class="svg-node" data-step="4"><rect x="626" y="34" width="132" height="72" rx="10" fill="#0f2922" stroke="#10b981" stroke-width="1.5"/><text x="692" y="64" fill="#34d399" text-anchor="middle" font-size="11.5" font-weight="700">5. LLM Call</text><text x="692" y="82" fill="#94a3b8" text-anchor="middle" font-size="10">gpt-4o-mini</text><text x="692" y="96" fill="#94a3b8" text-anchor="middle" font-size="10">JSON or Flux SSE</text></g>
+                <g class="svg-node" data-step="4"><rect x="626" y="34" width="132" height="72" rx="10" fill="#0f2922" stroke="#10b981" stroke-width="1.5"/><text x="692" y="64" fill="#34d399" text-anchor="middle" font-size="11.5" font-weight="700">5. LLM Call</text><text x="692" y="82" fill="#94a3b8" text-anchor="middle" font-size="10">llama3.2 / gpt-4o-mini</text><text x="692" y="96" fill="#94a3b8" text-anchor="middle" font-size="10">JSON or Flux SSE</text></g>
                 <g class="svg-node" data-step="5"><rect x="780" y="34" width="130" height="72" rx="10" fill="#1e1b4b" stroke="#22d3ee" stroke-width="1.5"/><text x="845" y="64" fill="#22d3ee" text-anchor="middle" font-size="11.5" font-weight="700">6. Persist &amp; Cite</text><text x="845" y="82" fill="#94a3b8" text-anchor="middle" font-size="10">chat_messages</text><text x="845" y="96" fill="#94a3b8" text-anchor="middle" font-size="10">SourceCitation[]</text></g>
                 <path class="flow-line" d="M 142 70 L 162 70" stroke="#34d399" stroke-width="2" marker-end="url(#arr3)"/>
                 <path class="flow-line" d="M 296 70 L 316 70" stroke="#34d399" stroke-width="2" marker-end="url(#arr3)"/>
@@ -346,29 +347,77 @@
             <h2>Project Structure &amp; Layer Responsibilities</h2>
             <p class="section-desc">Clean hexagonal-style Spring Boot package layout under <code>com.amsidh.mvc</code> with strict separation of concerns.</p>
           </div>
-          <div class="tree">
-<span class="dir">docmind-backend/</span>
+          <div class="layer-grid">
+            <div class="layer-card">
+              <span class="layer-pill">controller/</span>
+              <h4>REST API Boundary</h4>
+              <p><code>DocumentController</code> (<code>/documents</code>) and <code>ChatController</code> (<code>/chat</code>) with validation &amp; OpenAPI docs.</p>
+            </div>
+            <div class="layer-card">
+              <span class="layer-pill">service/</span>
+              <h4>RAG &amp; Business Logic</h4>
+              <p><code>DocumentService</code> &amp; <code>ChatService</code> orchestrating parsing, chunking, PgVector, prompts, and SSE streaming.</p>
+            </div>
+            <div class="layer-card">
+              <span class="layer-pill">repository/</span>
+              <h4>Data Access</h4>
+              <p>Spring Data JPA repositories plus aggregate projection for conversation summaries (no N+1).</p>
+            </div>
+            <div class="layer-card">
+              <span class="layer-pill">entity/</span>
+              <h4>JPA Entities</h4>
+              <p><code>com.amsidh.mvc.entity</code> — <code>DocumentEntity</code> (<code>@Version</code>, SHA-256 index), <code>ChatMessageEntity</code>, and lifecycle enums.</p>
+            </div>
+            <div class="layer-card">
+              <span class="layer-pill">dto/</span>
+              <h4>API Contracts</h4>
+              <p>Validated <code>common/</code>, <code>document/</code>, and <code>chat/</code> request/response DTOs with Swagger <code>@Schema</code> examples.</p>
+            </div>
+            <div class="layer-card">
+              <span class="layer-pill">exception/</span>
+              <h4>Error Handling</h4>
+              <p>14-code <code>ErrorCode</code> enum, <code>DocMindException</code> hierarchy, and sanitized <code>GlobalExceptionHandler</code>.</p>
+            </div>
+            <div class="layer-card">
+              <span class="layer-pill">config/</span>
+              <h4>Wiring &amp; Security</h4>
+              <p><code>AiClientConfig</code>, <code>AppProperties</code>, <code>OpenApiConfig</code>/<code>Properties</code>, and safe <code>WebCorsConfig</code>.</p>
+            </div>
+            <div class="layer-card">
+              <span class="layer-pill">util/</span>
+              <h4>File Safety Guard</h4>
+              <p><code>FileValidationUtil</code>: allowlist, Tika magic-bytes check, DOCX ZIP guard, traversal checks, SHA-256.</p>
+            </div>
+          </div>
+
+          <div class="tree-card">
+            <div class="tree-header">
+              <span class="tree-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+              <span>docmind-backend — directory layout</span>
+            </div>
+<div class="tree"><span class="dir">docmind-backend/</span>
 ├── <span class="file">pom.xml</span>                               <span class="cmt"># Java 21 · Spring Boot 4.2.1 · Spring AI 2.1.1 · Springdoc 3.3.1</span>
 ├── <span class="file">docker-compose.yml</span>                    <span class="cmt"># PostgreSQL 17 + pgvector (host port 5434 -&gt; 5432)</span>
 ├── <span class="file">init.sql</span>                              <span class="cmt"># Enables vector, hstore, uuid-ossp, pg_trgm extensions</span>
 ├── <span class="file">.env.example</span>                          <span class="cmt"># Safe environment template (copy to .env; gitignored)</span>
 ├── <span class="dir">data/</span>                                 <span class="cmt"># AcmeCloud sample files (PDF, DOCX, TXT, MD, CSV)</span>
 ├── <span class="dir">api-collection/</span>                       <span class="cmt"># Import-ready Postman v2.1.0 collections + local environment</span>
-├── <span class="dir">docs/</span>                                 <span class="cmt"># This offline HTML documentation portal</span>
+├── <span class="dir">docs/</span>                                 <span class="cmt"># Offline HTML docs portal + Local Ollama Setup Guide</span>
 └── <span class="dir">src/</span>
     ├── <span class="dir">main/</span>
     │   ├── <span class="dir">resources/</span>
-    │   │   ├── <span class="file">application.yaml</span>          <span class="cmt"># Shared server, context-path, multipart, pgvector, OpenAPI config</span>
-    │   │   ├── <span class="file">application-dev.yaml</span>      <span class="cmt"># Local defaults (localhost:5434, auto-schema, Swagger ON)</span>
-    │   │   └── <span class="file">application-prod.yaml</span>     <span class="cmt"># Hardened env-only secrets, validate DDL, Swagger OFF, strict CORS</span>
+    │   │   ├── <span class="file">application.yaml</span>          <span class="cmt"># Single source of truth: shared server, DB, JPA, RAG, CORS, OpenAPI</span>
+    │   │   ├── <span class="file">application-ollama.yaml</span>   <span class="cmt"># DEFAULT profile: free local Ollama (/v1, llama3.2, 768d)</span>
+    │   │   ├── <span class="file">application-dev.yaml</span>      <span class="cmt"># OpenAI local dev overrides (gpt-4o-mini, 1536d, DEBUG)</span>
+    │   │   └── <span class="file">application-prod.yaml</span>     <span class="cmt"># Hardened env-only secrets, Swagger OFF, AI WARN logs</span>
     │   └── <span class="dir">java/com/amsidh/mvc/</span>
     │       ├── <span class="file">DocMindBackend.java</span>       <span class="cmt"># Spring Boot entry point</span>
     │       ├── <span class="dir">config/</span>                   <span class="cmt"># AiClientConfig, AppProperties, OpenApiConfig/Properties, WebCorsConfig</span>
     │       ├── <span class="dir">controller/</span>               <span class="cmt"># DocumentController (/documents), ChatController (/chat)</span>
     │       ├── <span class="dir">service/</span>                  <span class="cmt"># DocumentService, ChatService + impl/ implementations</span>
     │       ├── <span class="dir">repository/</span>               <span class="cmt"># DocumentRepository, ChatMessageRepository, ConversationSummaryProjection</span>
-    │       ├── <span class="dir">model/</span>                    <span class="cmt"># DocumentEntity, DocumentStatus, ChatMessageEntity, ChatRole</span>
-    │       ├── <span class="dir">dto/</span>                      <span class="cmt"># common/, document/, chat/ validated request &amp; response records/POJOs</span>
+    │       ├── <span class="dir">entity/</span>                   <span class="cmt"># DocumentEntity, DocumentStatus, ChatMessageEntity, ChatRole</span>
+    │       ├── <span class="dir">dto/</span>                      <span class="cmt"># common/, document/, chat/ validated request &amp; response DTOs</span>
     │       ├── <span class="dir">exception/</span>                <span class="cmt"># ErrorCode, DocMindException + 7 subclasses, GlobalExceptionHandler</span>
     │       └── <span class="dir">util/</span>                     <span class="cmt"># FileValidationUtil (allowlist, Tika, DOCX ZIP guard, SHA-256)</span>
     └── <span class="dir">test/java/com/amsidh/mvc/</span>
@@ -378,7 +427,7 @@
         ├── <span class="dir">exception/</span><span class="file">GlobalExceptionHandlerTest.java</span> <span class="cmt"># 12 tests</span>
         └── <span class="dir">controller/</span>
             ├── <span class="file">DocumentControllerTest.java</span>         <span class="cmt"># 13 @WebMvcTest slice tests</span>
-            └── <span class="file">ChatControllerTest.java</span>             <span class="cmt"># 10 @WebMvcTest slice tests (incl. SSE)</span>
+            └── <span class="file">ChatControllerTest.java</span>             <span class="cmt"># 10 @WebMvcTest slice tests (incl. SSE)</span></div>
           </div>
         </section>
 
@@ -394,7 +443,7 @@
             <span class="callout-badge">Prerequisites</span>
             <div>
               <strong>Required local tools</strong>
-              <p>Java 21 (JDK 21+), Maven 3.9+, Docker Desktop (running), and an OpenAI API key for real embeddings &amp; LLM answers (you can still boot, validate, inspect OpenAPI, and run tests without a live key).</p>
+              <p>Java 21 (JDK 21+), Maven 3.9+, Docker Desktop (running), and either local <strong>Ollama</strong> (free default — see <a href="ollama-setup-guide.html">Local Ollama Setup Guide</a>) or a funded OpenAI API key for <code>dev</code>/<code>prod</code>.</p>
             </div>
           </div>
 
@@ -1016,16 +1065,16 @@ data:{"conversationId":"11111111-2222-3333-4444-555555555555","messageId":"7f8e9
 
           <div class="card-grid">
             <div class="card">
-              <h4><code>documents</code> (DocumentEntity)</h4>
+              <h4><code>documents</code> (<code>entity.DocumentEntity</code>)</h4>
               <p>Tracks uploaded files, lifecycle status (<code>PROCESSING</code>, <code>INDEXED</code>, <code>FAILED</code>), optimistic lock <code>@Version</code>, SHA-256 deduplication hash, chunk count, and custom metadata JSON.</p>
             </div>
             <div class="card">
-              <h4><code>chat_messages</code> (ChatMessageEntity)</h4>
+              <h4><code>chat_messages</code> (<code>entity.ChatMessageEntity</code>)</h4>
               <p>Persists every conversation turn with <code>ChatRole</code> (<code>USER</code>, <code>ASSISTANT</code>, <code>SYSTEM</code>), model name, and serialized JSON <code>SourceCitation[]</code> array.</p>
             </div>
             <div class="card">
               <h4><code>vector_store</code> (PgVectorStore)</h4>
-              <p>Stores chunk UUID <code>id</code>, raw <code>content</code> text, <code>metadata</code> JSON, and 1536-dim <code>embedding vector(1536)</code> indexed with <strong>HNSW</strong> + <code>COSINE_DISTANCE</code>.</p>
+              <p>Stores chunk UUID <code>id</code>, raw <code>content</code> text, <code>metadata</code> JSON, and <code>embedding vector(768)</code> (Ollama default) or <code>vector(1536)</code> (OpenAI) indexed with <strong>HNSW</strong> + <code>COSINE_DISTANCE</code>.</p>
             </div>
           </div>
 
@@ -1044,7 +1093,7 @@ data:{"conversationId":"11111111-2222-3333-4444-555555555555","messageId":"7f8e9
               </tr>
               <tr>
                 <td><code>vector_store</code></td>
-                <td><code>id</code> (UUID PK), <code>content</code> (text), <code>metadata</code> (json), <code>embedding</code> (vector(1536))</td>
+                <td><code>id</code> (UUID PK), <code>content</code> (text), <code>metadata</code> (json), <code>embedding</code> (<code>vector(768)</code> / <code>vector(1536)</code>)</td>
                 <td>HNSW vector index (<code>COSINE_DISTANCE</code>) in schema <code>public</code></td>
               </tr>
             </tbody>
@@ -1065,44 +1114,43 @@ data:{"conversationId":"11111111-2222-3333-4444-555555555555","messageId":"7f8e9
           <div class="section-header">
             <div class="section-kicker">Environment &amp; Profiles</div>
             <h2>Configuration Reference</h2>
-            <p class="section-desc">Search every property across <code>application.yaml</code>, <code>application-dev.yaml</code>, <code>application-prod.yaml</code>, and <code>.env</code>.</p>
+            <p class="section-desc">Common defaults live once in <code>application.yaml</code>; profile files override only what differs. See <a href="ollama-setup-guide.html">Local Ollama Setup Guide</a>.</p>
           </div>
 
           <div class="table-toolbar">
             <input class="inline-input" id="configFilter" type="search" placeholder="Search env var or property..." aria-label="Filter configuration table" />
-            <span class="tag-pill">Profiles: dev (default) · prod</span>
+            <span class="tag-pill">Profiles: ollama (default) · dev · prod</span>
           </div>
 
           <div class="table-card"><div class="table-scroll"><table id="configTable">
-            <thead><tr><th>Property / Env Var</th><th>Dev Default</th><th>Prod Default</th><th>Purpose</th></tr></thead>
+            <thead><tr><th>Property / Env Var</th><th>Ollama (Default)</th><th>Dev (OpenAI)</th><th>Prod (OpenAI)</th><th>Purpose</th></tr></thead>
             <tbody>
-              <tr><td><code>SERVER_PORT</code> / <code>server.port</code></td><td><code>8081</code></td><td><code>8081</code></td><td>HTTP listen port</td></tr>
-              <tr><td><code>server.servlet.context-path</code></td><td><code>/docmind/api/v1</code></td><td><code>/docmind/api/v1</code></td><td>API root prefix</td></tr>
-              <tr><td><code>SPRING_PROFILES_ACTIVE</code></td><td><code>dev</code></td><td><code>prod</code></td><td>Active Spring profile</td></tr>
-              <tr><td><code>DB_URL</code></td><td><code>jdbc:postgresql://localhost:5434/docminddb</code></td><td><strong>Required</strong></td><td>PostgreSQL JDBC URL</td></tr>
-              <tr><td><code>DB_USERNAME</code></td><td><code>docmind</code></td><td><strong>Required</strong></td><td>PostgreSQL username</td></tr>
-              <tr><td><code>DB_PASSWORD</code></td><td><code>docmind</code></td><td><strong>Required</strong></td><td>PostgreSQL password</td></tr>
-              <tr><td><code>spring.jpa.hibernate.ddl-auto</code></td><td><code>update</code></td><td><code>validate</code></td><td>Schema DDL strategy (no Flyway)</td></tr>
-              <tr><td><code>spring.jpa.show-sql</code></td><td><code>true</code></td><td><code>false</code></td><td>Log formatted SQL statements</td></tr>
-              <tr><td><code>spring.servlet.multipart.max-file-size</code></td><td><code>25MB</code></td><td><code>25MB</code></td><td>Max single uploaded file size</td></tr>
-              <tr><td><code>spring.servlet.multipart.max-request-size</code></td><td><code>50MB</code></td><td><code>50MB</code></td><td>Max multipart HTTP request size</td></tr>
-              <tr><td><code>OPENAI_API_KEY</code></td><td><code>demo_key</code></td><td><strong>Required</strong></td><td>OpenAI API key (no prod fallback)</td></tr>
-              <tr><td><code>OPENAI_CHAT_MODEL</code></td><td><code>gpt-4o-mini</code></td><td><code>gpt-4o-mini</code></td><td>Chat completion model</td></tr>
-              <tr><td><code>OPENAI_CHAT_TEMPERATURE</code></td><td><code>0.2</code></td><td><code>0.2</code></td><td>LLM temperature (factual grounding)</td></tr>
-              <tr><td><code>OPENAI_EMBEDDING_MODEL</code></td><td><code>text-embedding-3-small</code></td><td><code>text-embedding-3-small</code></td><td>Embedding model (1536 dims)</td></tr>
-              <tr><td><code>pgvector.initialize-schema</code></td><td><code>true</code></td><td><code>false</code></td><td>Auto-create <code>vector_store</code> table</td></tr>
-              <tr><td><code>pgvector.index-type</code> / <code>distance-type</code></td><td><code>HNSW / COSINE_DISTANCE</code></td><td><code>HNSW / COSINE_DISTANCE</code></td><td>Vector ANN index &amp; metric</td></tr>
-              <tr><td><code>pgvector.dimensions</code></td><td><code>1536</code></td><td><code>1536</code></td><td>Must match embedding model output</td></tr>
-              <tr><td><code>springdoc.swagger-ui.enabled</code></td><td><code>true</code></td><td><code>false</code></td><td>Exposes Swagger UI</td></tr>
-              <tr><td><code>springdoc.api-docs.enabled</code></td><td><code>true</code></td><td><code>false</code></td><td>Exposes <code>/v3/api-docs</code></td></tr>
-              <tr><td><code>management.endpoint.health.show-details</code></td><td><code>always</code></td><td><code>when-authorized</code></td><td>Health check detail visibility</td></tr>
-              <tr><td><code>app.rag.chunk-size</code> (<code>RAG_CHUNK_SIZE</code>)</td><td><code>500</code></td><td><code>500</code></td><td>Tokens per chunk (50..4000)</td></tr>
-              <tr><td><code>app.rag.chunk-overlap</code> (<code>RAG_CHUNK_OVERLAP</code>)</td><td><code>50</code></td><td><code>50</code></td><td>Overlap tokens (&lt; chunk-size)</td></tr>
-              <tr><td><code>app.rag.top-k</code> (<code>RAG_TOP_K</code>)</td><td><code>5</code></td><td><code>5</code></td><td>Default retrieved chunks (1..50)</td></tr>
-              <tr><td><code>app.rag.similarity-threshold</code></td><td><code>0.0</code></td><td><code>0.0</code></td><td>Minimum similarity score (0.0..1.0)</td></tr>
-              <tr><td><code>app.cors.allowed-origins</code> (<code>CORS_ALLOWED_ORIGINS</code>)</td><td><code>*</code></td><td><em>empty</em> (deny all)</td><td>CSV origins; wildcard disables credentials</td></tr>
-              <tr><td><code>app.cors.allowed-headers</code> (<code>CORS_ALLOWED_HEADERS</code>)</td><td><code>*</code></td><td><code>Content-Type,Authorization,X-Trace-Id</code></td><td>Allowed CORS request headers</td></tr>
-              <tr><td><code>logging.level.org.springframework.ai</code></td><td><code>DEBUG</code></td><td><code>WARN</code></td><td>Spring AI verbosity</td></tr>
+              <tr><td><code>SERVER_PORT</code> / <code>server.port</code></td><td><code>8081</code></td><td><code>8081</code></td><td><code>8081</code></td><td>HTTP listen port</td></tr>
+              <tr><td><code>server.servlet.context-path</code></td><td><code>/docmind/api/v1</code></td><td><code>/docmind/api/v1</code></td><td><code>/docmind/api/v1</code></td><td>API root prefix</td></tr>
+              <tr><td><code>SPRING_PROFILES_ACTIVE</code></td><td><code>ollama</code></td><td><code>dev</code></td><td><code>prod</code></td><td>Active Spring profile</td></tr>
+              <tr><td><code>DB_URL</code></td><td><code>jdbc:postgresql://localhost:5434/docminddb</code></td><td><code>jdbc:postgresql://localhost:5434/docminddb</code></td><td><strong>Required</strong></td><td>PostgreSQL JDBC URL</td></tr>
+              <tr><td><code>DB_USERNAME</code> / <code>DB_PASSWORD</code></td><td><code>docmind</code> / <code>docmind</code></td><td><code>docmind</code> / <code>docmind</code></td><td><strong>Required</strong></td><td>PostgreSQL credentials</td></tr>
+              <tr><td><code>spring.jpa.hibernate.ddl-auto</code></td><td><code>update</code></td><td><code>update</code></td><td><code>validate</code></td><td>Schema DDL strategy (no Flyway)</td></tr>
+              <tr><td><code>spring.jpa.show-sql</code></td><td><code>true</code></td><td><code>true</code></td><td><code>false</code></td><td>Log formatted SQL statements</td></tr>
+              <tr><td><code>spring.servlet.multipart.max-file-size</code></td><td><code>25MB</code></td><td><code>25MB</code></td><td><code>25MB</code></td><td>Max single uploaded file size</td></tr>
+              <tr><td><code>spring.servlet.multipart.max-request-size</code></td><td><code>50MB</code></td><td><code>50MB</code></td><td><code>50MB</code></td><td>Max multipart HTTP request size</td></tr>
+              <tr><td><code>AI_CHAT_TEMPERATURE</code></td><td><code>0.2</code></td><td><code>0.2</code></td><td><code>0.2</code></td><td>Shared LLM temperature (factual RAG)</td></tr>
+              <tr><td><code>OLLAMA_BASE_URL</code></td><td><code>http://localhost:11434/v1</code></td><td><em>n/a</em></td><td><em>n/a</em></td><td>Ollama OpenAI-compatible URL (must include <code>/v1</code>)</td></tr>
+              <tr><td><code>OLLAMA_API_KEY</code></td><td><code>ollama</code></td><td><em>n/a</em></td><td><em>n/a</em></td><td>Dummy non-empty key required by SDK</td></tr>
+              <tr><td><code>OLLAMA_CHAT_MODEL</code> / <code>OLLAMA_EMBEDDING_MODEL</code></td><td><code>llama3.2</code> / <code>nomic-embed-text</code></td><td><em>n/a</em></td><td><em>n/a</em></td><td>Local chat &amp; 768-dim embedding models</td></tr>
+              <tr><td><code>spring.ai.openai.chat.api</code></td><td><code>chat-completions</code></td><td><em>default</em></td><td><em>default</em></td><td>Kebab-case required by Spring AI 2.1.1</td></tr>
+              <tr><td><code>spring.ai.openai.timeout</code> / <code>max-retries</code></td><td><code>120s</code> / <code>1</code></td><td><em>default</em></td><td><em>default</em></td><td>Allows cold model load on CPU</td></tr>
+              <tr><td><code>OPENAI_API_KEY</code></td><td><em>n/a</em></td><td><code>demo_key</code></td><td><strong>Required</strong></td><td>OpenAI API key (no prod fallback)</td></tr>
+              <tr><td><code>OPENAI_CHAT_MODEL</code> / <code>OPENAI_EMBEDDING_MODEL</code></td><td><em>n/a</em></td><td><code>gpt-4o-mini</code> / <code>text-embedding-3-small</code></td><td><code>gpt-4o-mini</code> / <code>text-embedding-3-small</code></td><td>Cloud chat &amp; 1536-dim embedding models</td></tr>
+              <tr><td><code>pgvector.initialize-schema</code></td><td><code>true</code></td><td><code>true</code></td><td><code>false</code></td><td>Auto-create <code>vector_store</code> table</td></tr>
+              <tr><td><code>pgvector.index-type</code> / <code>distance-type</code></td><td><code>HNSW / COSINE_DISTANCE</code></td><td><code>HNSW / COSINE_DISTANCE</code></td><td><code>HNSW / COSINE_DISTANCE</code></td><td>Vector ANN index &amp; metric</td></tr>
+              <tr><td><code>pgvector.dimensions</code></td><td><code>768</code></td><td><code>1536</code></td><td><code>1536</code></td><td>Must match active embedding model</td></tr>
+              <tr><td><code>springdoc.swagger-ui.enabled</code> / <code>api-docs.enabled</code></td><td><code>true</code></td><td><code>true</code></td><td><code>false</code></td><td>Exposes Swagger UI &amp; <code>/v3/api-docs</code></td></tr>
+              <tr><td><code>management.endpoint.health.show-details</code></td><td><code>always</code></td><td><code>always</code></td><td><code>when-authorized</code></td><td>Health check detail visibility</td></tr>
+              <tr><td><code>app.rag.*</code> (<code>RAG_CHUNK_SIZE</code> / <code>OVERLAP</code> / <code>TOP_K</code> / <code>SIMILARITY_THRESHOLD</code>)</td><td><code>500 / 50 / 5 / 0.0</code></td><td><code>500 / 50 / 5 / 0.0</code></td><td><code>500 / 50 / 5 / 0.0</code></td><td>Shared RAG tuning in <code>application.yaml</code></td></tr>
+              <tr><td><code>CORS_ALLOWED_ORIGINS</code> / <code>HEADERS</code></td><td><code>*</code> / <code>*</code></td><td><code>*</code> / <code>*</code></td><td><em>empty</em> / explicit</td><td>Local relaxed; prod denies cross-origin by default</td></tr>
+              <tr><td><code>CORS_ALLOWED_METHODS</code></td><td><code>GET,POST,PUT,PATCH,DELETE,OPTIONS</code></td><td><code>GET,POST,PUT,PATCH,DELETE,OPTIONS</code></td><td><code>GET,POST,PUT,PATCH,DELETE,OPTIONS</code></td><td>Shared across profiles (includes <code>PATCH</code>)</td></tr>
+              <tr><td><code>logging.level.org.springframework.ai</code></td><td><code>DEBUG</code></td><td><code>DEBUG</code></td><td><code>WARN</code></td><td>Spring AI verbosity</td></tr>
             </tbody>
           </table></div></div>
         </section>
@@ -1274,11 +1322,11 @@ data:{"conversationId":"11111111-2222-3333-4444-555555555555","messageId":"7f8e9
           </details>
           <details class="faq-item">
             <summary>Upload / search / chat returns HTTP 502 (VECTOR_STORE_ERROR or AI_SERVICE_ERROR)</summary>
-            <div class="faq-body"><p>In <code>dev</code> profile, <code>OPENAI_API_KEY</code> falls back to <code>demo_key</code>. Set a valid OpenAI API key in <code>.env</code>, ensure your shell/IDE actually exported it into the process environment, and confirm outbound access to OpenAI.</p></div>
+            <div class="faq-body"><p>For the default <code>ollama</code> profile, confirm Ollama is running on <code>http://localhost:11434</code> and both <code>llama3.2</code> and <code>nomic-embed-text</code> are pulled (see <a href="ollama-setup-guide.html">Local Ollama Setup Guide</a>). For the <code>dev</code> profile, replace <code>demo_key</code> with a funded <code>OPENAI_API_KEY</code> (a <code>429</code> from OpenAI means zero credits remaining).</p></div>
           </details>
           <details class="faq-item">
-            <summary>Embedding dimension mismatch error in pgvector</summary>
-            <div class="faq-body"><p><code>spring.ai.vectorstore.pgvector.dimensions</code> is <code>1536</code> (matching <code>text-embedding-3-small</code>). If you switch to a different embedding model (e.g., 3072 dims), update <code>dimensions</code> and recreate the <code>vector_store</code> table.</p></div>
+            <summary>Embedding dimension mismatch error in pgvector (768 vs 1536)</summary>
+            <div class="faq-body"><p><code>ollama</code> uses <code>768</code> dims (<code>nomic-embed-text</code>) while <code>dev</code>/<code>prod</code> use <code>1536</code> dims (<code>text-embedding-3-small</code>). Whenever switching embedding models, drop <code>public.vector_store</code>, restart so Spring AI recreates it with the matching dimension, and re-upload your documents.</p></div>
           </details>
           <details class="faq-item">
             <summary>Antigravity / VS Code Java Language Server shows stale compile errors</summary>

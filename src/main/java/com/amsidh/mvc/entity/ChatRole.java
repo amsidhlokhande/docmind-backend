@@ -1,4 +1,4 @@
-package com.amsidh.mvc.model;
+package com.amsidh.mvc.entity;
 
 /**
  * Speaker role for persisted chat messages.

@@ -10,7 +10,7 @@ import com.amsidh.mvc.dto.document.DocumentSearchResultResponse;
 import com.amsidh.mvc.dto.document.DocumentUploadResponse;
 import com.amsidh.mvc.dto.document.ReindexResponse;
 import com.amsidh.mvc.exception.ResourceNotFoundException;
-import com.amsidh.mvc.model.DocumentStatus;
+import com.amsidh.mvc.entity.DocumentStatus;
 import com.amsidh.mvc.service.DocumentService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

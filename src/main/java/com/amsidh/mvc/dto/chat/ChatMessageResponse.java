@@ -1,6 +1,6 @@
 package com.amsidh.mvc.dto.chat;
 
-import com.amsidh.mvc.model.ChatRole;
+import com.amsidh.mvc.entity.ChatRole;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

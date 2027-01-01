@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DocMind Backend — Local Ollama Setup &amp; Integration Guide</title>
+  <meta name="description" content="Step-by-step guide to run DocMind Backend 100% free and locally with Ollama (llama3.2 + nomic-embed-text) with zero Java or pom.xml changes." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236366f1'/%3E%3Cstop offset='1' stop-color='%2322d3ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='36' height='36' rx='9' fill='url(%23g)'/%3E%3Cpath d='M10 11h10l6 6v8a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V13a2 2 0 0 1 2-2z' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linejoin='round'/%3E%3Ccircle cx='18' cy='20' r='3' fill='%23fff'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .hero-content { position: relative; z-index: 1; }
+    .hero-badges { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.28rem 0.72rem;
+      border-radius: 999px;
+      color: var(--text);
+      background: var(--bg-card-solid);
+      border: 1px solid var(--border-strong);
+    }
+    .hero-subtitle { font-size: 1.05rem; line-height: 1.65; max-width: 72ch; color: var(--text-muted); }
+    .section { margin-bottom: 56px; padding-top: 8px; }
+    .section-header p { color: var(--text-muted); margin: 0.35rem 0 0; max-width: 78ch; }
+
+    .decision-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+      margin: 1.25rem 0;
+    }
+    .decision-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .decision-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      box-shadow: var(--shadow-md);
+    }
+    .decision-card.recommended {
+      border-color: var(--accent-3);
+      box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.28), var(--shadow-sm);
+    }
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      margin-bottom: 0.65rem;
+    }
+    .pill-green { background: var(--success-bg); color: var(--success); border: 1px solid var(--success-border); }
+    .pill-indigo { background: var(--accent-soft); color: var(--accent-2); border: 1px solid rgba(99, 102, 241, 0.35); }
+
+    .step-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem 1.35rem;
+      margin: 1rem 0;
+      background: var(--bg-card);
+    }
+    .step-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.7rem;
+    }
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .step-title { font-size: 1.05rem; font-weight: 700; margin: 0; }
+
+    .callout {
+      border-left: 4px solid var(--accent);
+      background: var(--accent-soft);
+      padding: 0.9rem 1.1rem;
+      border-radius: 0 10px 10px 0;
+      margin: 1rem 0;
+      font-size: 0.93rem;
+    }
+    .callout.warn { border-left-color: var(--warn); background: var(--warn-bg); }
+    .callout.good { border-left-color: var(--accent-3); background: var(--success-bg); }
+
+    .content pre {
+      background: var(--bg-code);
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.15rem;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      line-height: 1.55;
+      margin: 0.75rem 0;
+      max-width: 100%;
+    }
+    .content pre code {
+      background: transparent;
+      border: none;
+      padding: 0;
+      color: inherit;
+      font-family: inherit;
+      font-size: inherit;
+    }
+    .content :not(pre) > code {
+      font-family: var(--font-mono);
+      font-size: 0.86em;
+      padding: 0.12rem 0.38rem;
+      border-radius: 5px;
+      background: var(--bg-hover);
+      border: 1px solid var(--border);
+      color: var(--accent-2);
+      word-break: break-word;
+    }
+    .code-wrap { position: relative; }
+    .copy-mini {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      cursor: pointer;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(15, 23, 42, 0.8);
+      color: #e2e8f0;
+      padding: 0.22rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+    .copy-mini:hover { border-color: var(--accent); color: #fff; }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--bg-card);
+      margin: 1rem 0;
+    }
+    .table-wrap table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    .table-wrap th, .table-wrap td { padding: 0.72rem 0.95rem; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+    .table-wrap th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); background: var(--bg-hover); }
+    .table-wrap tbody tr:last-child td { border-bottom: none; }
+    .table-wrap tbody tr:hover { background: var(--accent-soft); }
+
+    .svg-wrap {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1rem;
+      background: var(--bg-code);
+      overflow-x: auto;
+      margin: 1rem 0;
+    }
+    [data-theme="light"] .svg-wrap { background: #f1f5f9; }
+    @keyframes dashFlow { to { stroke-dashoffset: -28; } }
+    .flow-line { stroke-dasharray: 8 6; animation: dashFlow 1.6s linear infinite; }
+    @media (prefers-reduced-motion: reduce) { .flow-line { animation: none; } }
+
+    .checklist { list-style: none; padding-left: 0; margin: 0.5rem 0 0; }
+    .checklist li {
+      padding: 0.42rem 0 0.42rem 1.7rem;
+      position: relative;
+      border-bottom: 1px dashed var(--border);
+    }
+    .checklist li:last-child { border-bottom: none; }
+    .checklist li::before {
+      content: "✓";
+      position: absolute;
+      left: 0.15rem;
+      top: 0.4rem;
+      color: var(--success);
+      font-weight: 800;
+    }
+    .diff-del { color: #f87171; }
+    .diff-add { color: #34d399; }
+    @media (max-width: 1080px) { .topbar-nav { display: none; } }
+  </style>
+</head>
+<body id="top">
+  <div class="reading-progress" id="readingProgress" aria-hidden="true"></div>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="icon-btn menu-toggle" id="menuToggle" aria-label="Toggle navigation menu" aria-expanded="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <circle cx="11.5" cy="14.5" r="2.2"/>
+            <path d="m13.2 16.2 2.3 2.3"/>
+          </svg>
+        </span>
+        <span>DocMind Backend</span>
+        <span class="brand-tag">Local Ollama Guide</span>
+      </a>
+    </div>
+
+    <nav class="topbar-nav" aria-label="Quick navigation">
+      <a class="topbar-link" href="#overview">Overview</a>
+      <a class="topbar-link" href="#architecture">Architecture</a>
+      <a class="topbar-link" href="#steps">Setup Steps</a>
+      <a class="topbar-link" href="#models">Models &amp; Dims</a>
+      <a class="topbar-link" href="#native">Native Starter</a>
+      <a class="topbar-link" href="index.html">&larr; Main Docs</a>
+    </nav>
+
+    <div class="topbar-actions">
+      <button class="icon-btn" id="themeToggle" aria-label="Toggle color theme">
+        <svg id="themeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
+        <span id="themeLabel">Light</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <div class="layout">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Guide navigation">
+      <div class="search-box">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input class="search-input" id="sidebarSearch" type="search" placeholder="Filter sections..." aria-label="Filter guide sections" />
+        <button class="search-clear" id="searchClear" aria-label="Clear search">&times;</button>
+      </div>
+      <div class="search-meta" id="searchMeta">Press <span class="kbd">/</span> or <span class="kbd">Ctrl+K</span></div>
+
+      <div class="nav-group">
+        <div class="nav-group-label">Local Ollama</div>
+        <a class="nav-link active" href="#overview" data-section="overview" data-keywords="ollama free local integrated zero code">Overview &amp; What Changed</a>
+        <a class="nav-link" href="#architecture" data-section="architecture" data-keywords="diagram svg flow v1 pgvector 768">How It Works</a>
+        <a class="nav-link" href="#steps" data-section="steps" data-keywords="install winget pull reset db run verify curl">Step-by-Step Setup</a>
+        <a class="nav-link" href="#models" data-section="models" data-keywords="llama3.2 qwen2.5 nomic-embed-text mxbai all-minilm dimensions">Models &amp; Dimensions</a>
+        <a class="nav-link" href="#native" data-section="native" data-keywords="spring-ai-starter-model-ollama pom native pull">Optional: Native Starter</a>
+        <a class="nav-link" href="#troubleshooting" data-section="troubleshooting" data-keywords="404 409 768 1536 timeout docker host">Troubleshooting</a>
+        <a class="nav-link" href="index.html" data-keywords="main documentation api reference">Back to Main Docs</a>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+      <div class="content">
+
+        <!-- 1. Overview -->
+        <section class="hero" id="overview">
+          <div class="hero-bg" aria-hidden="true"></div>
+          <div class="hero-orb hero-orb-1" aria-hidden="true"></div>
+          <div class="hero-orb hero-orb-2" aria-hidden="true"></div>
+          <div class="hero-content">
+            <div class="hero-badges">
+              <span class="badge">100% Free &amp; Local</span>
+              <span class="badge">Spring AI 2.1.1</span>
+              <span class="badge">0 Java Changes</span>
+              <span class="badge">0 pom.xml Changes</span>
+              <span class="badge">Already Integrated</span>
+            </div>
+            <h1>Local Ollama Setup<br/><span class="gradient-text">Free RAG &amp; Chat for DocMind</span></h1>
+            <p class="hero-subtitle">
+              <strong>DocMind Backend is now configured to run with local Ollama by default</strong> using Ollama's built-in OpenAI-compatible
+              <code>/v1</code> endpoint — zero API bills, zero credit limits, and zero Java or <code>pom.xml</code> edits.
+            </p>
+          </div>
+
+          <div class="callout good">
+            <strong>Already integrated in this project:</strong>
+            <ul class="checklist">
+              <li>Added <code>src/main/resources/application-ollama.yaml</code> (<code>http://localhost:11434/v1</code>, <code>llama3.2</code>, <code>nomic-embed-text</code>, <code>768</code> dims).</li>
+              <li>Set default active profile in <code>src/main/resources/application.yaml</code> to <code>${SPRING_PROFILES_ACTIVE:ollama}</code>.</li>
+              <li>Updated <code>.env.example</code> with <code>OLLAMA_*</code> variables (keeping <code>dev</code> / <code>prod</code> intact).</li>
+              <li>Zero changes needed in <code>pom.xml</code> or any Java file — <code>ChatServiceImpl.java:119</code> reads <code>${spring.ai.openai.chat.model}</code> so responses automatically report <code>llama3.2</code>.</li>
+            </ul>
+          </div>
+
+          <div class="decision-grid">
+            <article class="decision-card recommended">
+              <span class="pill-badge pill-green">Active · Zero Code Change</span>
+              <h3>Ollama via <code>/v1</code> (Recommended)</h3>
+              <p>Reuses your existing <code>spring-ai-starter-model-openai</code> dependency pointing to <code>http://localhost:11434/v1</code> with <code>chat.api: chat-completions</code>.</p>
+            </article>
+            <article class="decision-card">
+              <span class="pill-badge pill-indigo">Optional Alternative</span>
+              <h3>Native <code>spring-ai-starter-model-ollama</code></h3>
+              <p>Documented in <a href="#native">Optional: Native Starter</a> below if you later want Ollama-native auto-pulling (<code>when_missing</code>) or <code>numCtx</code>/<code>keepAlive</code> options.</p>
+            </article>
+          </div>
+        </section>
+
+        <!-- 2. Architecture -->
+        <section class="section reveal" id="architecture">
+          <div class="section-header">
+            <span class="section-kicker">Architecture</span>
+            <h2>How DocMind Connects to Local Ollama</h2>
+            <p>
+              All document ingestion, chunking, vector storage, semantic search, RAG chat, and SSE streaming flow stay completely inside your machine.
+            </p>
+          </div>
+
+          <div class="svg-wrap">
+            <svg viewBox="0 0 900 220" width="100%" height="220" role="img" aria-label="DocMind local Ollama architecture">
+              <defs>
+                <linearGradient id="gIndigo" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#6366f1"/>
+                  <stop offset="100%" stop-color="#4f46e5"/>
+                </linearGradient>
+                <linearGradient id="gGreen" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#10b981"/>
+                  <stop offset="100%" stop-color="#059669"/>
+                </linearGradient>
+                <linearGradient id="gCyan" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#06b6d4"/>
+                  <stop offset="100%" stop-color="#0284c7"/>
+                </linearGradient>
+                <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+                </marker>
+              </defs>
+
+              <rect x="20" y="55" width="235" height="110" rx="14" fill="url(#gIndigo)" opacity="0.95"/>
+              <text x="137" y="90" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">DocMind Backend (:8081)</text>
+              <text x="137" y="114" text-anchor="middle" fill="#e0e7ff" font-size="12">Profile: ollama</text>
+              <text x="137" y="136" text-anchor="middle" fill="#c7d2fe" font-size="11">ChatClient · VectorStore · EmbeddingModel</text>
+
+              <rect x="335" y="18" width="265" height="82" rx="12" fill="url(#gGreen)" opacity="0.94"/>
+              <text x="467" y="48" text-anchor="middle" fill="#fff" font-size="13.5" font-weight="700">Local Ollama (:11434/v1)</text>
+              <text x="467" y="70" text-anchor="middle" fill="#d1fae5" font-size="11.5">Chat: llama3.2 · Embed: nomic-embed-text</text>
+              <text x="467" y="88" text-anchor="middle" fill="#ecfdf5" font-size="10.5">100% Free · Offline · Private</text>
+
+              <rect x="335" y="120" width="265" height="82" rx="12" fill="url(#gCyan)" opacity="0.94"/>
+              <text x="467" y="150" text-anchor="middle" fill="#fff" font-size="13.5" font-weight="700">PostgreSQL 17 + pgvector (:5434)</text>
+              <text x="467" y="172" text-anchor="middle" fill="#cffafe" font-size="11.5">public.vector_store · embedding vector(768)</text>
+              <text x="467" y="190" text-anchor="middle" fill="#ecfeff" font-size="10.5">HNSW Cosine Index · documents · chat_messages</text>
+
+              <rect x="665" y="55" width="215" height="110" rx="14" fill="rgba(30,41,59,0.9)" stroke="#475569" stroke-width="1.5"/>
+              <text x="772" y="92" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="700">No External Cloud</text>
+              <text x="772" y="114" text-anchor="middle" fill="#94a3b8" font-size="11.5">No API keys or credits</text>
+              <text x="772" y="134" text-anchor="middle" fill="#94a3b8" font-size="11.5">No 429 quota errors</text>
+
+              <path d="M 255 92 C 295 92, 295 59, 333 59" fill="none" stroke="#34d399" stroke-width="2.4" class="flow-line" marker-end="url(#arr)"/>
+              <path d="M 255 128 C 295 128, 295 161, 333 161" fill="none" stroke="#22d3ee" stroke-width="2.4" class="flow-line" marker-end="url(#arr)"/>
+              <line x1="600" y1="59" x2="663" y2="95" stroke="#64748b" stroke-width="1.6" stroke-dasharray="5 5"/>
+              <line x1="600" y1="161" x2="663" y2="125" stroke="#64748b" stroke-width="1.6" stroke-dasharray="5 5"/>
+            </svg>
+          </div>
+
+          <div class="callout warn">
+            <strong>Why <code>/v1</code> matters in Spring AI 2.1.1:</strong> Because Spring AI 2.x uses the official <code>openai-java</code> SDK,
+            <code>spring.ai.openai.base-url</code> must include <code>/v1</code> (<code>http://localhost:11434/v1</code>) and
+            <code>spring.ai.openai.chat.api</code> is set to <code>chat-completions</code>. Both are already configured in
+            <code>src/main/resources/application-ollama.yaml</code>.
+          </div>
+        </section>
+
+        <!-- 3. Step-by-Step Setup -->
+        <section class="section reveal" id="steps">
+          <div class="section-header">
+            <span class="section-kicker">Step-by-Step</span>
+            <h2>Get Running Locally in 5 Minutes</h2>
+            <p>All Spring Boot YAML changes are already applied in this repo — just install Ollama, pull the two models, reset <code>vector_store</code> to 768 dims, and start the app.</p>
+          </div>
+
+          <div class="step-card">
+            <div class="step-header">
+              <span class="step-num">1</span>
+              <h3 class="step-title">Install &amp; Verify Ollama</h3>
+            </div>
+            <p>On Windows, install via <code>winget</code> (or download the installer from <code>ollama.com</code>):</p>
+            <div class="code-wrap"><pre><code>winget install Ollama.Ollama
+ollama --version</code></pre></div>
+            <p><em>Optional Docker Compose alternative</em> if you prefer running Ollama inside Docker instead of natively on Windows:</p>
+            <div class="code-wrap"><pre><code># Append under services: in docker-compose.yml (and ollama_models: under volumes:)
+  ollama:
+    image: ollama/ollama:latest
+    container_name: docmind-ollama
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_models:/root/.ollama</code></pre></div>
+          </div>
+
+          <div class="step-card">
+            <div class="step-header">
+              <span class="step-num">2</span>
+              <h3 class="step-title">Pull Chat &amp; Embedding Models</h3>
+            </div>
+            <p>Pull both models once (stored locally on disk):</p>
+            <div class="code-wrap"><pre><code>ollama pull llama3.2
+ollama pull nomic-embed-text
+ollama list</code></pre></div>
+            <p>Confirm Ollama's OpenAI-compatible <code>/v1</code> endpoint responds:</p>
+            <div class="code-wrap"><pre><code>curl.exe http://localhost:11434/v1/models</code></pre></div>
+          </div>
+
+          <div class="step-card">
+            <div class="step-header">
+              <span class="step-num">3</span>
+              <h3 class="step-title">Reset <code>public.vector_store</code> to 768 Dimensions</h3>
+            </div>
+            <p>
+              Because PostgreSQL previously created <code>vector_store</code> with <strong>1536</strong> dimensions (for OpenAI), drop the table once and remove any earlier <code>FAILED</code> document rows.
+              Spring AI will automatically recreate <code>vector_store</code> with <code>vector(768)</code> on next startup:
+            </p>
+            <div class="code-wrap"><pre><code>docker exec docmind-postgres psql -U docmind -d docminddb `
+  -c "DROP TABLE IF EXISTS public.vector_store;" `
+  -c "DELETE FROM public.documents WHERE status = 'FAILED';"</code></pre></div>
+          </div>
+
+          <div class="step-card">
+            <div class="step-header">
+              <span class="step-num">4</span>
+              <h3 class="step-title">Update Your Local <code>.env</code></h3>
+            </div>
+            <p>If you already have a local <code>.env</code> file with <code>SPRING_PROFILES_ACTIVE=dev</code>, switch it to <code>ollama</code> (remember <code>.env</code> overrides the default in <code>application.yaml</code>):</p>
+            <div class="code-wrap"><pre><code>SPRING_PROFILES_ACTIVE=ollama
+AI_CHAT_TEMPERATURE=0.2
+OLLAMA_BASE_URL=http://localhost:11434/v1
+OLLAMA_API_KEY=ollama
+OLLAMA_CHAT_MODEL=llama3.2
+OLLAMA_EMBEDDING_MODEL=nomic-embed-text</code></pre></div>
+            <p>Here is the exact profile at <code>src/main/resources/application-ollama.yaml</code> (common settings like <code>datasource</code>, <code>show-sql</code>, <code>properties."[hibernate.format_sql]"</code>, <code>temperature</code>, <code>app.rag</code>, <code>app.cors</code>, <code>management</code>, and <code>logging</code> are inherited from <code>application.yaml</code>):</p>
+            <div class="code-wrap"><pre><code>spring:
+  jpa:
+    hibernate:
+      ddl-auto: update
+
+  ai:
+    openai:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434/v1}
+      api-key: ${OLLAMA_API_KEY:ollama}
+      timeout: 120s
+      max-retries: 1
+      chat:
+        api: chat-completions
+        model: ${OLLAMA_CHAT_MODEL:llama3.2}
+      embedding:
+        model: ${OLLAMA_EMBEDDING_MODEL:nomic-embed-text}
+
+    vectorstore:
+      pgvector:
+        dimensions: 768
+        initialize-schema: true</code></pre></div>
+          </div>
+
+          <div class="step-card">
+            <div class="step-header">
+              <span class="step-num">5</span>
+              <h3 class="step-title">Start DocMind &amp; Verify Schema Creation</h3>
+            </div>
+            <div class="code-wrap"><pre><code>mvn spring-boot:run</code></pre></div>
+            <p>Or run <strong>DocMindBackend (dev)</strong> in Antigravity IDE (<strong>Run &amp; Debug</strong> → <code>F5</code>) after setting <code>SPRING_PROFILES_ACTIVE=ollama</code> in <code>.env</code>. Check startup logs for:</p>
+            <div class="code-wrap"><pre><code>The following 1 profile is active: "ollama"
+Initializing PGVectorStore schema for table: vector_store in schema: public</code></pre></div>
+          </div>
+
+          <div class="step-card">
+            <div class="step-header">
+              <span class="step-num">6</span>
+              <h3 class="step-title">Test Upload, Semantic Search, RAG &amp; SSE Streaming</h3>
+            </div>
+            <div class="code-wrap"><pre><code># 1. Upload &amp; embed the 3-page PDF using local Ollama (expect HTTP 201, status=INDEXED)
+curl.exe -X POST "http://localhost:8081/docmind/api/v1/documents" `
+  -F "file=@data/acmecloud-architecture-guide.pdf"
+
+# 2. Ask a grounded RAG question (expect HTTP 200 with citations)
+curl.exe -X POST "http://localhost:8081/docmind/api/v1/chat/ask" `
+  -H "Content-Type: application/json" `
+  -d "{\"message\":\"What is the SLA target and deployment regions for AcmeCloud?\"}"
+
+# 3. Test SSE streaming
+curl.exe -N -X POST "http://localhost:8081/docmind/api/v1/chat/stream" `
+  -H "Accept: text/event-stream" `
+  -H "Content-Type: application/json" `
+  -d "{\"message\":\"Summarize the HNSW tuning parameters.\"}"</code></pre></div>
+            <p>You can also run the full Postman suites in <code>api-collection/</code> against the local Ollama instance with zero cost.</p>
+          </div>
+        </section>
+
+        <!-- 4. Models & Dimensions -->
+        <section class="section reveal" id="models">
+          <div class="section-header">
+            <span class="section-kicker">Reference</span>
+            <h2>Recommended Local Ollama Models &amp; Dimensions</h2>
+            <p>Whenever you change the <strong>embedding</strong> model, update <code>spring.ai.vectorstore.pgvector.dimensions</code> in <code>application-ollama.yaml</code> and recreate <code>public.vector_store</code>.</p>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Role</th>
+                  <th>Model</th>
+                  <th>Approx Size</th>
+                  <th>Dimensions</th>
+                  <th>Best For</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Embedding</strong> (default)</td>
+                  <td><code>nomic-embed-text</code></td>
+                  <td>~274 MB</td>
+                  <td><strong>768</strong></td>
+                  <td>Fast, accurate RAG embeddings on CPU or GPU</td>
+                </tr>
+                <tr>
+                  <td>Embedding (higher recall)</td>
+                  <td><code>mxbai-embed-large</code></td>
+                  <td>~670 MB</td>
+                  <td><strong>1024</strong></td>
+                  <td>Stronger semantic recall with more RAM</td>
+                </tr>
+                <tr>
+                  <td>Embedding (lightweight)</td>
+                  <td><code>all-minilm</code></td>
+                  <td>~45 MB</td>
+                  <td><strong>384</strong></td>
+                  <td>Ultra-fast indexing on low-RAM machines</td>
+                </tr>
+                <tr>
+                  <td><strong>Chat</strong> (default)</td>
+                  <td><code>llama3.2</code></td>
+                  <td>~2.0 GB</td>
+                  <td>—</td>
+                  <td>Balanced speed &amp; RAG quality on laptops</td>
+                </tr>
+                <tr>
+                  <td>Chat (stronger)</td>
+                  <td><code>qwen2.5:7b</code></td>
+                  <td>~4.7 GB</td>
+                  <td>—</td>
+                  <td>Stronger reasoning &amp; instruction following (16 GB+ RAM)</td>
+                </tr>
+                <tr>
+                  <td>Chat (lightweight)</td>
+                  <td><code>llama3.2:1b</code></td>
+                  <td>~1.3 GB</td>
+                  <td>—</td>
+                  <td>Very fast responses on constrained hardware</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 5. Optional Native Starter -->
+        <section class="section reveal" id="native">
+          <div class="section-header">
+            <span class="section-kicker">Optional Alternative</span>
+            <h2>Native <code>spring-ai-starter-model-ollama</code></h2>
+            <p>You do <strong>not</strong> need this to use Ollama. Only switch if you want Spring AI's Ollama-native auto-pull (<code>pull-model-strategy: when_missing</code>) or Ollama-specific options.</p>
+          </div>
+
+          <div class="step-card">
+            <div class="step-header">
+              <span class="step-num">A</span>
+              <h3 class="step-title">Swap Starter in <code>pom.xml</code></h3>
+            </div>
+            <div class="code-wrap"><pre><code><span class="diff-del">- &lt;dependency&gt;</span>
+<span class="diff-del">-     &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;</span>
+<span class="diff-del">-     &lt;artifactId&gt;spring-ai-starter-model-openai&lt;/artifactId&gt;</span>
+<span class="diff-del">- &lt;/dependency&gt;</span>
+
+<span class="diff-add">+ &lt;dependency&gt;</span>
+<span class="diff-add">+     &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;</span>
+<span class="diff-add">+     &lt;artifactId&gt;spring-ai-starter-model-ollama&lt;/artifactId&gt;</span>
+<span class="diff-add">+ &lt;/dependency&gt;</span></code></pre></div>
+          </div>
+
+          <div class="step-card">
+            <div class="step-header">
+              <span class="step-num">B</span>
+              <h3 class="step-title">Use <code>spring.ai.ollama.*</code> Properties</h3>
+            </div>
+            <div class="code-wrap"><pre><code>spring:
+  ai:
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+      init:
+        pull-model-strategy: when_missing
+      chat:
+        model: ${OLLAMA_CHAT_MODEL:llama3.2}
+      embedding:
+        model: ${OLLAMA_EMBEDDING_MODEL:nomic-embed-text}
+    vectorstore:
+      pgvector:
+        dimensions: 768
+        initialize-schema: true</code></pre></div>
+            <p>Also update <code>ChatServiceImpl.java:119</code> to read <code>${spring.ai.ollama.chat.model:llama3.2}</code> if you remove the OpenAI starter.</p>
+          </div>
+        </section>
+
+        <!-- 6. Troubleshooting -->
+        <section class="section reveal" id="troubleshooting">
+          <div class="section-header">
+            <span class="section-kicker">Operations</span>
+            <h2>Troubleshooting &amp; Common Gotchas</h2>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Symptom</th>
+                  <th>Cause</th>
+                  <th>Fix</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Still calls OpenAI (<code>429</code> / <code>401</code>)</td>
+                  <td>Local <code>.env</code> still sets <code>SPRING_PROFILES_ACTIVE=dev</code></td>
+                  <td>Change it to <code>SPRING_PROFILES_ACTIVE=ollama</code> and restart.</td>
+                </tr>
+                <tr>
+                  <td><code>404 Not Found</code> from Ollama</td>
+                  <td>Missing <code>/v1</code> suffix in <code>OLLAMA_BASE_URL</code></td>
+                  <td>Use <code>http://localhost:11434/v1</code> (no trailing slash).</td>
+                </tr>
+                <tr>
+                  <td><code>expected 1536 dimensions, not 768</code></td>
+                  <td><code>public.vector_store</code> was created before switching from OpenAI</td>
+                  <td>Run <code>DROP TABLE IF EXISTS public.vector_store;</code> and restart so Spring AI recreates it at 768 dims.</td>
+                </tr>
+                <tr>
+                  <td><code>409 DUPLICATE_DOCUMENT</code> on upload</td>
+                  <td>A prior <code>FAILED</code> row still exists with the same SHA-256</td>
+                  <td>Call <code>DELETE /docmind/api/v1/documents/{id}</code> or delete <code>status='FAILED'</code> rows in SQL.</td>
+                </tr>
+                <tr>
+                  <td>Read timeout on first chat/upload</td>
+                  <td>First cold model load on CPU can take 20–60s</td>
+                  <td><code>timeout: 120s</code> is already set; optionally pre-warm with <code>ollama run llama3.2 ""</code>.</td>
+                </tr>
+                <tr>
+                  <td><code>Connection refused</code> from Dockerized app</td>
+                  <td><code>localhost</code> inside a container refers to the container itself</td>
+                  <td>Set <code>OLLAMA_BASE_URL=http://host.docker.internal:11434/v1</code> (or <code>http://ollama:11434/v1</code>).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    (function () {
+      // Add copy buttons to every .code-wrap block
+      document.querySelectorAll(".code-wrap").forEach((wrap) => {
+        const pre = wrap.querySelector("pre");
+        if (!pre) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "copy-mini";
+        btn.textContent = "Copy";
+        btn.addEventListener("click", () => {
+          const text = pre.innerText;
+          const ok = () => {
+            btn.textContent = "Copied!";
+            setTimeout(() => { btn.textContent = "Copy"; }, 1400);
+          };
+          if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(text).then(ok).catch(() => fallback(text, ok));
+          } else {
+            fallback(text, ok);
+          }
+        });
+        wrap.appendChild(btn);
+      });
+      function fallback(text, cb) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (_) {}
+        document.body.removeChild(ta);
+        cb();
+      }
+    })();
+  </script>
+</body>
+</html>

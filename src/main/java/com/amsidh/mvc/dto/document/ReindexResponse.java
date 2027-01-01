@@ -1,6 +1,6 @@
 package com.amsidh.mvc.dto.document;
 
-import com.amsidh.mvc.model.DocumentStatus;
+import com.amsidh.mvc.entity.DocumentStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

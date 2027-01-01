@@ -12,7 +12,7 @@ import com.amsidh.mvc.dto.document.DocumentUploadResponse;
 import com.amsidh.mvc.dto.document.ReindexResponse;
 import com.amsidh.mvc.exception.DocMindException;
 import com.amsidh.mvc.exception.ErrorCode;
-import com.amsidh.mvc.model.DocumentStatus;
+import com.amsidh.mvc.entity.DocumentStatus;
 import com.amsidh.mvc.service.DocumentService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
