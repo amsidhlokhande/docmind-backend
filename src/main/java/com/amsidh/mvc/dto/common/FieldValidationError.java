@@ -7,7 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 /**
- * Field-level validation error detail included in {@link ApiErrorResponse}.
+ * Field-level validation error detail included in {@link ApiError} inside {@link ApiResponse}.
  */
 @Data
 @Builder

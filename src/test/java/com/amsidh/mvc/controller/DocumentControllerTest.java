@@ -76,10 +76,16 @@ class DocumentControllerTest {
                         .file(file)
                         .param("metadata", "{\"team\":\"platform\"}"))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.id").value(docId.toString()))
-                .andExpect(jsonPath("$.filename").value("guide.pdf"))
-                .andExpect(jsonPath("$.status").value("INDEXED"))
-                .andExpect(jsonPath("$.chunkCount").value(4));
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.status").value(201))
+                .andExpect(jsonPath("$.message").exists())
+                .andExpect(jsonPath("$.path").value("/documents"))
+                .andExpect(jsonPath("$.traceId").exists())
+                .andExpect(jsonPath("$.timestamp").exists())
+                .andExpect(jsonPath("$.data.id").value(docId.toString()))
+                .andExpect(jsonPath("$.data.filename").value("guide.pdf"))
+                .andExpect(jsonPath("$.data.status").value("INDEXED"))
+                .andExpect(jsonPath("$.data.chunkCount").value(4));
     }
 
     @Test
@@ -92,7 +98,10 @@ class DocumentControllerTest {
                         .file(file)
                         .param("metadata", "{not-valid-json"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errorCode").value("BAD_REQUEST"));
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.data").doesNotExist())
+                .andExpect(jsonPath("$.error.errorCode").value("BAD_REQUEST"));
     }
 
     @Test
@@ -114,9 +123,11 @@ class DocumentControllerTest {
                         .file(file1)
                         .file(file2))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$", hasSize(2)))
-                .andExpect(jsonPath("$[0].filename").value("one.txt"))
-                .andExpect(jsonPath("$[1].filename").value("two.md"));
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.status").value(201))
+                .andExpect(jsonPath("$.data", hasSize(2)))
+                .andExpect(jsonPath("$.data[0].filename").value("one.txt"))
+                .andExpect(jsonPath("$.data[1].filename").value("two.md"));
     }
 
     @Test
@@ -152,10 +163,12 @@ class DocumentControllerTest {
                         .param("status", "INDEXED")
                         .param("search", "spec"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.content", hasSize(1)))
-                .andExpect(jsonPath("$.content[0].id").value(docId.toString()))
-                .andExpect(jsonPath("$.totalElements").value(1))
-                .andExpect(jsonPath("$.first").value(true));
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.status").value(200))
+                .andExpect(jsonPath("$.data.content", hasSize(1)))
+                .andExpect(jsonPath("$.data.content[0].id").value(docId.toString()))
+                .andExpect(jsonPath("$.data.totalElements").value(1))
+                .andExpect(jsonPath("$.data.first").value(true));
     }
 
     @Test
@@ -172,8 +185,10 @@ class DocumentControllerTest {
 
         mockMvc.perform(get("/documents/{id}", docId))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(docId.toString()))
-                .andExpect(jsonPath("$.filename").value("manual.pdf"));
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.status").value(200))
+                .andExpect(jsonPath("$.data.id").value(docId.toString()))
+                .andExpect(jsonPath("$.data.filename").value("manual.pdf"));
     }
 
     @Test
@@ -184,8 +199,10 @@ class DocumentControllerTest {
 
         mockMvc.perform(get("/documents/{id}", docId))
                 .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.success").value(false))
                 .andExpect(jsonPath("$.status").value(404))
-                .andExpect(jsonPath("$.errorCode").value("RESOURCE_NOT_FOUND"));
+                .andExpect(jsonPath("$.data").doesNotExist())
+                .andExpect(jsonPath("$.error.errorCode").value("RESOURCE_NOT_FOUND"));
     }
 
     @Test
@@ -216,9 +233,11 @@ class DocumentControllerTest {
                         .param("page", "0")
                         .param("size", "5"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.content", hasSize(1)))
-                .andExpect(jsonPath("$.content[0].chunkId").value("chunk-1"))
-                .andExpect(jsonPath("$.content[0].content").value("Sample chunk content"));
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.status").value(200))
+                .andExpect(jsonPath("$.data.content", hasSize(1)))
+                .andExpect(jsonPath("$.data.content[0].chunkId").value("chunk-1"))
+                .andExpect(jsonPath("$.data.content[0].content").value("Sample chunk content"));
     }
 
     @Test
@@ -228,9 +247,12 @@ class DocumentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"query\":\"   \",\"topK\":5}"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errorCode").value("VALIDATION_FAILED"))
-                .andExpect(jsonPath("$.fieldErrors", hasSize(1)))
-                .andExpect(jsonPath("$.fieldErrors[0].field").value("query"));
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.data").doesNotExist())
+                .andExpect(jsonPath("$.error.errorCode").value("VALIDATION_FAILED"))
+                .andExpect(jsonPath("$.error.fieldErrors", hasSize(1)))
+                .andExpect(jsonPath("$.error.fieldErrors[0].field").value("query"));
     }
 
     @Test
@@ -252,9 +274,11 @@ class DocumentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"query\":\"pgvector\",\"topK\":5,\"similarityThreshold\":0.5}"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(1)))
-                .andExpect(jsonPath("$[0].chunkId").value("chunk-42"))
-                .andExpect(jsonPath("$[0].score").value(0.92));
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.status").value(200))
+                .andExpect(jsonPath("$.data", hasSize(1)))
+                .andExpect(jsonPath("$.data[0].chunkId").value("chunk-42"))
+                .andExpect(jsonPath("$.data[0].score").value(0.92));
     }
 
     @Test
@@ -274,8 +298,10 @@ class DocumentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"metadata\":{\"owner\":\"security\"}}"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(docId.toString()))
-                .andExpect(jsonPath("$.metadata.owner").value("security"));
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.status").value(200))
+                .andExpect(jsonPath("$.data.id").value(docId.toString()))
+                .andExpect(jsonPath("$.data.metadata.owner").value("security"));
     }
 
     @Test
@@ -294,10 +320,12 @@ class DocumentControllerTest {
 
         mockMvc.perform(post("/documents/{id}/reindex", docId))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.documentId").value(docId.toString()))
-                .andExpect(jsonPath("$.previousChunkCount").value(3))
-                .andExpect(jsonPath("$.newChunkCount").value(5))
-                .andExpect(jsonPath("$.status").value("INDEXED"));
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.status").value(200))
+                .andExpect(jsonPath("$.data.documentId").value(docId.toString()))
+                .andExpect(jsonPath("$.data.previousChunkCount").value(3))
+                .andExpect(jsonPath("$.data.newChunkCount").value(5))
+                .andExpect(jsonPath("$.data.status").value("INDEXED"));
     }
 
     @Test
@@ -315,9 +343,11 @@ class DocumentControllerTest {
 
         mockMvc.perform(delete("/documents/{id}/embeddings", docId))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(docId.toString()))
-                .andExpect(jsonPath("$.deleted").value(true))
-                .andExpect(jsonPath("$.embeddingsRemoved").value(7));
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.status").value(200))
+                .andExpect(jsonPath("$.data.id").value(docId.toString()))
+                .andExpect(jsonPath("$.data.deleted").value(true))
+                .andExpect(jsonPath("$.data.embeddingsRemoved").value(7));
     }
 
     @Test
@@ -335,7 +365,9 @@ class DocumentControllerTest {
 
         mockMvc.perform(delete("/documents/{id}", docId))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(docId.toString()))
-                .andExpect(jsonPath("$.deleted").value(true));
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.status").value(200))
+                .andExpect(jsonPath("$.data.id").value(docId.toString()))
+                .andExpect(jsonPath("$.data.deleted").value(true));
     }
 }

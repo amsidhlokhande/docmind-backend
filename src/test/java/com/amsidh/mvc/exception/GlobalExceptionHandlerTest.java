@@ -57,9 +57,11 @@ class GlobalExceptionHandlerTest {
                         .header(GlobalExceptionHandler.TRACE_ID_HEADER, "trace-abc-123"))
                 .andExpect(status().isNotFound())
                 .andExpect(header().string(GlobalExceptionHandler.TRACE_ID_HEADER, "trace-abc-123"))
+                .andExpect(jsonPath("$.success").value(false))
                 .andExpect(jsonPath("$.status").value(404))
-                .andExpect(jsonPath("$.error").value("Not Found"))
-                .andExpect(jsonPath("$.errorCode").value("RESOURCE_NOT_FOUND"))
+                .andExpect(jsonPath("$.data").doesNotExist())
+                .andExpect(jsonPath("$.error.error").value("Not Found"))
+                .andExpect(jsonPath("$.error.errorCode").value("RESOURCE_NOT_FOUND"))
                 .andExpect(jsonPath("$.message").value(containsString("Document not found")))
                 .andExpect(jsonPath("$.path").value("/test/not-found"))
                 .andExpect(jsonPath("$.traceId").value("trace-abc-123"))
@@ -72,8 +74,10 @@ class GlobalExceptionHandlerTest {
         mockMvc.perform(get("/test/duplicate"))
                 .andExpect(status().isConflict())
                 .andExpect(header().string(GlobalExceptionHandler.TRACE_ID_HEADER, matchesPattern(UUID_REGEX)))
+                .andExpect(jsonPath("$.success").value(false))
                 .andExpect(jsonPath("$.status").value(409))
-                .andExpect(jsonPath("$.errorCode").value("DUPLICATE_DOCUMENT"))
+                .andExpect(jsonPath("$.data").doesNotExist())
+                .andExpect(jsonPath("$.error.errorCode").value("DUPLICATE_DOCUMENT"))
                 .andExpect(jsonPath("$.message").value(containsString("guide.pdf")))
                 .andExpect(jsonPath("$.path").value("/test/duplicate"))
                 .andExpect(jsonPath("$.traceId").value(matchesPattern(UUID_REGEX)));
@@ -84,8 +88,10 @@ class GlobalExceptionHandlerTest {
     void handleUnsupportedFileType() throws Exception {
         mockMvc.perform(get("/test/unsupported-type"))
                 .andExpect(status().isUnsupportedMediaType())
+                .andExpect(jsonPath("$.success").value(false))
                 .andExpect(jsonPath("$.status").value(415))
-                .andExpect(jsonPath("$.errorCode").value("UNSUPPORTED_FILE_TYPE"))
+                .andExpect(jsonPath("$.data").doesNotExist())
+                .andExpect(jsonPath("$.error.errorCode").value("UNSUPPORTED_FILE_TYPE"))
                 .andExpect(jsonPath("$.message").value("Extension .exe is not allowed"))
                 .andExpect(jsonPath("$.path").value("/test/unsupported-type"))
                 .andExpect(jsonPath("$.traceId").exists());
@@ -96,8 +102,10 @@ class GlobalExceptionHandlerTest {
     void handleInvalidFile() throws Exception {
         mockMvc.perform(get("/test/invalid-file"))
                 .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.success").value(false))
                 .andExpect(jsonPath("$.status").value(400))
-                .andExpect(jsonPath("$.errorCode").value("INVALID_FILE"))
+                .andExpect(jsonPath("$.data").doesNotExist())
+                .andExpect(jsonPath("$.error.errorCode").value("INVALID_FILE"))
                 .andExpect(jsonPath("$.message").value("Uploaded file is empty"))
                 .andExpect(jsonPath("$.path").value("/test/invalid-file"));
     }
@@ -107,8 +115,10 @@ class GlobalExceptionHandlerTest {
     void handleAiServiceException() throws Exception {
         mockMvc.perform(get("/test/ai-error"))
                 .andExpect(status().isBadGateway())
+                .andExpect(jsonPath("$.success").value(false))
                 .andExpect(jsonPath("$.status").value(502))
-                .andExpect(jsonPath("$.errorCode").value("AI_SERVICE_ERROR"))
+                .andExpect(jsonPath("$.data").doesNotExist())
+                .andExpect(jsonPath("$.error.errorCode").value("AI_SERVICE_ERROR"))
                 .andExpect(jsonPath("$.message").value("Upstream AI model unavailable"))
                 .andExpect(jsonPath("$.path").value("/test/ai-error"));
     }
@@ -118,8 +128,10 @@ class GlobalExceptionHandlerTest {
     void handleVectorStoreException() throws Exception {
         mockMvc.perform(get("/test/vector-error"))
                 .andExpect(status().isBadGateway())
+                .andExpect(jsonPath("$.success").value(false))
                 .andExpect(jsonPath("$.status").value(502))
-                .andExpect(jsonPath("$.errorCode").value("VECTOR_STORE_ERROR"))
+                .andExpect(jsonPath("$.data").doesNotExist())
+                .andExpect(jsonPath("$.error.errorCode").value("VECTOR_STORE_ERROR"))
                 .andExpect(jsonPath("$.message").value("Vector store write failed"))
                 .andExpect(jsonPath("$.path").value("/test/vector-error"));
     }
@@ -131,6 +143,7 @@ class GlobalExceptionHandlerTest {
                         .header(GlobalExceptionHandler.TRACE_ID_HEADER, "bad trace; DROP TABLE users"))
                 .andExpect(status().isBadRequest())
                 .andExpect(header().string(GlobalExceptionHandler.TRACE_ID_HEADER, matchesPattern(UUID_REGEX)))
+                .andExpect(jsonPath("$.success").value(false))
                 .andExpect(jsonPath("$.traceId").value(matchesPattern(UUID_REGEX)));
     }
 
@@ -150,13 +163,15 @@ class GlobalExceptionHandlerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(payload))
                 .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.success").value(false))
                 .andExpect(jsonPath("$.status").value(400))
-                .andExpect(jsonPath("$.errorCode").value("VALIDATION_FAILED"))
+                .andExpect(jsonPath("$.data").doesNotExist())
+                .andExpect(jsonPath("$.error.errorCode").value("VALIDATION_FAILED"))
                 .andExpect(jsonPath("$.message").value(ErrorCode.VALIDATION_FAILED.getDefaultMessage()))
-                .andExpect(jsonPath("$.fieldErrors", hasSize(3)))
-                .andExpect(jsonPath("$.fieldErrors[?(@.field=='query')].message", hasItem("Query must not be blank")))
-                .andExpect(jsonPath("$.fieldErrors[?(@.field=='apiKey')].rejectedValue", hasItem("***")))
-                .andExpect(jsonPath("$.fieldErrors[?(@.field=='note')].rejectedValue",
+                .andExpect(jsonPath("$.error.fieldErrors", hasSize(3)))
+                .andExpect(jsonPath("$.error.fieldErrors[?(@.field=='query')].message", hasItem("Query must not be blank")))
+                .andExpect(jsonPath("$.error.fieldErrors[?(@.field=='apiKey')].rejectedValue", hasItem("***")))
+                .andExpect(jsonPath("$.error.fieldErrors[?(@.field=='note')].rejectedValue",
                         hasItem(containsString("...(truncated)"))))
                 .andExpect(jsonPath("$", not(containsString("sk-super-secret"))));
     }
@@ -166,12 +181,14 @@ class GlobalExceptionHandlerTest {
     void handleConstraintViolation() throws Exception {
         mockMvc.perform(get("/test/constraint-violation"))
                 .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.success").value(false))
                 .andExpect(jsonPath("$.status").value(400))
-                .andExpect(jsonPath("$.errorCode").value("VALIDATION_FAILED"))
-                .andExpect(jsonPath("$.fieldErrors", hasSize(1)))
-                .andExpect(jsonPath("$.fieldErrors[0].field").value("topK"))
-                .andExpect(jsonPath("$.fieldErrors[0].rejectedValue").value(999))
-                .andExpect(jsonPath("$.fieldErrors[0].message").value("must be less than or equal to 50"));
+                .andExpect(jsonPath("$.data").doesNotExist())
+                .andExpect(jsonPath("$.error.errorCode").value("VALIDATION_FAILED"))
+                .andExpect(jsonPath("$.error.fieldErrors", hasSize(1)))
+                .andExpect(jsonPath("$.error.fieldErrors[0].field").value("topK"))
+                .andExpect(jsonPath("$.error.fieldErrors[0].rejectedValue").value(999))
+                .andExpect(jsonPath("$.error.fieldErrors[0].message").value("must be less than or equal to 50"));
     }
 
     @Test
@@ -179,8 +196,10 @@ class GlobalExceptionHandlerTest {
     void handleMaxUploadSize() throws Exception {
         mockMvc.perform(get("/test/max-size"))
                 .andExpect(status().isContentTooLarge())
+                .andExpect(jsonPath("$.success").value(false))
                 .andExpect(jsonPath("$.status").value(413))
-                .andExpect(jsonPath("$.errorCode").value("FILE_SIZE_EXCEEDED"));
+                .andExpect(jsonPath("$.data").doesNotExist())
+                .andExpect(jsonPath("$.error.errorCode").value("FILE_SIZE_EXCEEDED"));
     }
 
     @Test
@@ -188,8 +207,10 @@ class GlobalExceptionHandlerTest {
     void handleDataIntegrityViolation() throws Exception {
         mockMvc.perform(get("/test/data-integrity"))
                 .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.success").value(false))
                 .andExpect(jsonPath("$.status").value(409))
-                .andExpect(jsonPath("$.errorCode").value("DATA_INTEGRITY_VIOLATION"))
+                .andExpect(jsonPath("$.data").doesNotExist())
+                .andExpect(jsonPath("$.error.errorCode").value("DATA_INTEGRITY_VIOLATION"))
                 .andExpect(jsonPath("$.message").value(ErrorCode.DATA_INTEGRITY_VIOLATION.getDefaultMessage()))
                 .andExpect(jsonPath("$.message").value(not(containsString("SELECT"))))
                 .andExpect(jsonPath("$.message").value(not(containsString("documents_pkey"))));
@@ -200,9 +221,11 @@ class GlobalExceptionHandlerTest {
     void handleUnexpectedRuntimeException() throws Exception {
         mockMvc.perform(get("/test/runtime-error"))
                 .andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.success").value(false))
                 .andExpect(jsonPath("$.status").value(500))
-                .andExpect(jsonPath("$.error").value("Internal Server Error"))
-                .andExpect(jsonPath("$.errorCode").value("INTERNAL_ERROR"))
+                .andExpect(jsonPath("$.data").doesNotExist())
+                .andExpect(jsonPath("$.error.error").value("Internal Server Error"))
+                .andExpect(jsonPath("$.error.errorCode").value("INTERNAL_ERROR"))
                 .andExpect(jsonPath("$.message").value(ErrorCode.INTERNAL_ERROR.getDefaultMessage()))
                 .andExpect(jsonPath("$.message").value(not(containsString("sk-secret"))))
                 .andExpect(jsonPath("$.message").value(not(containsString("secret_table"))))

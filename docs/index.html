@@ -414,13 +414,17 @@ event:token    -&gt; "AcmeCloud targets a 99.95%..."
 event:done     -&gt; {messageId, model}</code></pre>
                 </div>
                 <div class="rag-trace-card">
-                  <h5><span class="trace-badge">6. RESULT</span> Cited Response</h5>
+                  <h5><span class="trace-badge">6. RESULT</span> Cited Response (<code>ApiResponse&lt;ChatResponse&gt;</code>)</h5>
                   <pre><code>{
-  "answer": "AcmeCloud targets a 99.95% SLA
-    deployed across us-east-1, eu-central-1,
-    and ap-south-1.",
-  "model": "llama3.2",
-  "sources": [{ "filename": "acmecloud-architecture-guide.pdf", "score": 0.91 }]
+  "success": true,
+  "status": 200,
+  "message": "Answer generated successfully.",
+  "data": {
+    "answer": "AcmeCloud targets a 99.95% SLA...",
+    "model": "llama3.2",
+    "sources": [{ "filename": "acmecloud-architecture-guide.pdf", "score": 0.91 }]
+  },
+  "traceId": "623bdc8e-2855-48fc-a99b-20e98d9e16c2"
 }</code></pre>
                 </div>
               </div>
@@ -459,17 +463,17 @@ event:done     -&gt; {messageId, model}</code></pre>
             <div class="layer-card">
               <span class="layer-pill">dto/</span>
               <h4>API Contracts</h4>
-              <p>Validated <code>common/</code>, <code>document/</code>, and <code>chat/</code> request/response DTOs with Swagger <code>@Schema</code> examples.</p>
+              <p>Unified <code>ApiResponse&lt;T&gt;</code> &amp; <code>ApiError</code> envelope in <code>common/</code> plus validated <code>document/</code> and <code>chat/</code> DTOs with Swagger <code>@Schema</code> examples.</p>
             </div>
             <div class="layer-card">
               <span class="layer-pill">exception/</span>
               <h4>Error Handling</h4>
-              <p>14-code <code>ErrorCode</code> enum, <code>DocMindException</code> hierarchy, and sanitized <code>GlobalExceptionHandler</code>.</p>
+              <p>14-code <code>ErrorCode</code> enum, <code>DocMindException</code> hierarchy, and sanitized <code>GlobalExceptionHandler</code> returning <code>ApiResponse&lt;Void&gt;</code>.</p>
             </div>
             <div class="layer-card">
               <span class="layer-pill">config/</span>
               <h4>Wiring &amp; Security</h4>
-              <p><code>AiClientConfig</code>, <code>AppProperties</code>, <code>OpenApiConfig</code>/<code>Properties</code>, and safe <code>WebCorsConfig</code>.</p>
+              <p><code>AiClientConfig</code>, <code>AppProperties</code>, <code>OpenApiConfig</code>/<code>Properties</code>, <code>TraceIdFilter</code> (MDC correlation), and safe <code>WebCorsConfig</code>.</p>
             </div>
             <div class="layer-card">
               <span class="layer-pill">util/</span>
@@ -500,12 +504,12 @@ event:done     -&gt; {messageId, model}</code></pre>
     │   │   └── <span class="file">application-prod.yaml</span>     <span class="cmt"># Hardened env-only secrets, Swagger OFF, AI WARN logs</span>
     │   └── <span class="dir">java/com/amsidh/mvc/</span>
     │       ├── <span class="file">DocMindBackend.java</span>       <span class="cmt"># Spring Boot entry point</span>
-    │       ├── <span class="dir">config/</span>                   <span class="cmt"># AiClientConfig, AppProperties, OpenApiConfig/Properties, WebCorsConfig</span>
+    │       ├── <span class="dir">config/</span>                   <span class="cmt"># AiClientConfig, AppProperties, OpenApiConfig/Properties, TraceIdFilter, WebCorsConfig</span>
     │       ├── <span class="dir">controller/</span>               <span class="cmt"># DocumentController (/documents), ChatController (/chat)</span>
     │       ├── <span class="dir">service/</span>                  <span class="cmt"># DocumentService, ChatService + impl/ implementations</span>
     │       ├── <span class="dir">repository/</span>               <span class="cmt"># DocumentRepository, ChatMessageRepository, ConversationSummaryProjection</span>
     │       ├── <span class="dir">entity/</span>                   <span class="cmt"># DocumentEntity, DocumentStatus, ChatMessageEntity, ChatRole</span>
-    │       ├── <span class="dir">dto/</span>                      <span class="cmt"># common/, document/, chat/ validated request &amp; response DTOs</span>
+    │       ├── <span class="dir">dto/</span>                      <span class="cmt"># common/ (ApiResponse&lt;T&gt;, ApiError, PageResponse), document/, chat/</span>
     │       ├── <span class="dir">exception/</span>                <span class="cmt"># ErrorCode, DocMindException + 7 subclasses, GlobalExceptionHandler</span>
     │       └── <span class="dir">util/</span>                     <span class="cmt"># FileValidationUtil (allowlist, Tika, DOCX ZIP guard, SHA-256)</span>
     └── <span class="dir">test/java/com/amsidh/mvc/</span>
@@ -652,18 +656,26 @@ http://localhost:8081/docmind/api/v1/v3/api-docs</code></pre>
               <div class="tab-panel active" data-panel="curl"><div class="code-block"><div class="code-header"><span>cURL</span><button class="copy-btn" type="button">Copy</button></div><pre><code>curl -X POST "http://localhost:8081/docmind/api/v1/documents" \
   -F "file=@data/acmecloud-architecture-guide.pdf" \
   -F 'metadata={"department":"platform","year":2026}'</code></pre></div></div>
-              <div class="tab-panel" data-panel="res"><div class="code-block"><div class="code-header"><span>application/json · 201 Created</span><button class="copy-btn" type="button">Copy</button></div><pre><code>{
-  "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-  "filename": "acmecloud-architecture-guide.pdf",
-  "contentType": "application/pdf",
-  "fileExtension": "pdf",
-  "fileSize": 48120,
-  "checksumSha256": "e3b0c44298fc1c149afbf4c8996fb924...",
-  "chunkCount": 6,
-  "status": "INDEXED",
-  "metadata": { "department": "platform", "year": 2026 },
+              <div class="tab-panel" data-panel="res"><div class="code-block"><div class="code-header"><span>application/json · 201 Created · ApiResponse&lt;DocumentUploadResponse&gt;</span><button class="copy-btn" type="button">Copy</button></div><pre><code>{
+  "success": true,
+  "status": 201,
   "message": "Document uploaded and indexed successfully.",
-  "createdAt": "2026-12-31T22:00:00Z"
+  "data": {
+    "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+    "filename": "acmecloud-architecture-guide.pdf",
+    "contentType": "application/pdf",
+    "fileExtension": "pdf",
+    "fileSize": 48120,
+    "checksumSha256": "e3b0c44298fc1c149afbf4c8996fb924...",
+    "chunkCount": 6,
+    "status": "INDEXED",
+    "metadata": { "department": "platform", "year": 2026 },
+    "message": "Document uploaded and indexed successfully.",
+    "createdAt": "2026-12-31T22:00:00Z"
+  },
+  "path": "/docmind/api/v1/documents",
+  "traceId": "623bdc8e-2855-48fc-a99b-20e98d9e16c2",
+  "timestamp": "2026-12-31T22:00:00Z"
 }</code></pre></div></div>
               <div class="tab-panel" data-panel="err"><p class="ep-desc"><code>400 INVALID_FILE / BAD_REQUEST</code> (empty file, traversal, bad JSON, reserved key) · <code>409 DUPLICATE_DOCUMENT</code> · <code>413 FILE_SIZE_EXCEEDED</code> · <code>415 UNSUPPORTED_FILE_TYPE</code> · <code>500 DOCUMENT_PROCESSING_FAILED</code> · <code>502 VECTOR_STORE_ERROR</code></p></div>
             </div>
@@ -690,10 +702,18 @@ http://localhost:8081/docmind/api/v1/v3/api-docs</code></pre>
   -F "files=@data/acmecloud-onboarding-notes.txt" \
   -F "files=@data/acmecloud-rag-faq.md" \
   -F "files=@data/acmecloud-service-catalog.csv"</code></pre></div></div>
-              <div class="tab-panel" data-panel="res"><div class="code-block"><div class="code-header"><span>application/json · 201 Created</span><button class="copy-btn" type="button">Copy</button></div><pre><code>[
-  { "id": "...", "filename": "acmecloud-security-policy.docx", "status": "INDEXED", "chunkCount": 4 },
-  { "id": "...", "filename": "acmecloud-onboarding-notes.txt", "status": "INDEXED", "chunkCount": 3 }
-]</code></pre></div></div>
+              <div class="tab-panel" data-panel="res"><div class="code-block"><div class="code-header"><span>application/json · 201 Created · ApiResponse&lt;List&lt;DocumentUploadResponse&gt;&gt;</span><button class="copy-btn" type="button">Copy</button></div><pre><code>{
+  "success": true,
+  "status": 201,
+  "message": "Documents uploaded and indexed successfully.",
+  "data": [
+    { "id": "...", "filename": "acmecloud-security-policy.docx", "status": "INDEXED", "chunkCount": 4 },
+    { "id": "...", "filename": "acmecloud-onboarding-notes.txt", "status": "INDEXED", "chunkCount": 3 }
+  ],
+  "path": "/docmind/api/v1/documents/batch",
+  "traceId": "623bdc8e-2855-48fc-a99b-20e98d9e16c2",
+  "timestamp": "2026-12-31T22:00:00Z"
+}</code></pre></div></div>
               <div class="tab-panel" data-panel="err"><p class="ep-desc"><code>400 INVALID_FILE</code> (&gt; 10 files or empty list) · <code>409 DUPLICATE_DOCUMENT</code> · <code>413 FILE_SIZE_EXCEEDED</code> · <code>415 UNSUPPORTED_FILE_TYPE</code> · <code>500 / 502</code></p></div>
             </div>
           </div>
@@ -724,9 +744,17 @@ http://localhost:8081/docmind/api/v1/v3/api-docs</code></pre>
                 <button class="tab-btn" data-tab="err" type="button">Errors</button>
               </div>
               <div class="tab-panel active" data-panel="curl"><div class="code-block"><div class="code-header"><span>cURL</span><button class="copy-btn" type="button">Copy</button></div><pre><code>curl "http://localhost:8081/docmind/api/v1/documents?page=0&amp;size=20&amp;sortBy=createdAt&amp;sortDir=desc&amp;status=INDEXED"</code></pre></div></div>
-              <div class="tab-panel" data-panel="res"><div class="code-block"><div class="code-header"><span>application/json · 200 OK</span><button class="copy-btn" type="button">Copy</button></div><pre><code>{
-  "content": [{ "id": "...", "filename": "acmecloud-architecture-guide.pdf", "status": "INDEXED", "chunkCount": 6 }],
-  "page": 0, "size": 20, "totalElements": 1, "totalPages": 1, "first": true, "last": true
+              <div class="tab-panel" data-panel="res"><div class="code-block"><div class="code-header"><span>application/json · 200 OK · ApiResponse&lt;PageResponse&lt;DocumentResponse&gt;&gt;</span><button class="copy-btn" type="button">Copy</button></div><pre><code>{
+  "success": true,
+  "status": 200,
+  "message": "Documents retrieved successfully.",
+  "data": {
+    "content": [{ "id": "...", "filename": "acmecloud-architecture-guide.pdf", "status": "INDEXED", "chunkCount": 6 }],
+    "page": 0, "size": 20, "totalElements": 1, "totalPages": 1, "first": true, "last": true
+  },
+  "path": "/docmind/api/v1/documents",
+  "traceId": "623bdc8e-2855-48fc-a99b-20e98d9e16c2",
+  "timestamp": "2026-12-31T22:00:00Z"
 }</code></pre></div></div>
               <div class="tab-panel" data-panel="err"><p class="ep-desc"><code>400 VALIDATION_FAILED / BAD_REQUEST</code> (e.g. <code>size=101</code> or unsupported <code>sortBy</code>) · <code>500 INTERNAL_ERROR</code></p></div>
             </div>
@@ -749,19 +777,27 @@ http://localhost:8081/docmind/api/v1/v3/api-docs</code></pre>
                 <button class="tab-btn" data-tab="err" type="button">Errors</button>
               </div>
               <div class="tab-panel active" data-panel="curl"><div class="code-block"><div class="code-header"><span>cURL</span><button class="copy-btn" type="button">Copy</button></div><pre><code>curl "http://localhost:8081/docmind/api/v1/documents/$DOC_ID"</code></pre></div></div>
-              <div class="tab-panel" data-panel="res"><div class="code-block"><div class="code-header"><span>application/json · 200 OK</span><button class="copy-btn" type="button">Copy</button></div><pre><code>{
-  "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-  "filename": "acmecloud-architecture-guide.pdf",
-  "contentType": "application/pdf",
-  "fileExtension": "pdf",
-  "fileSize": 48120,
-  "checksumSha256": "e3b0c442...",
-  "chunkCount": 6,
-  "status": "INDEXED",
-  "metadata": { "department": "platform" },
-  "errorMessage": null,
-  "createdAt": "2026-12-31T22:00:00Z",
-  "updatedAt": "2026-12-31T22:00:02Z"
+              <div class="tab-panel" data-panel="res"><div class="code-block"><div class="code-header"><span>application/json · 200 OK · ApiResponse&lt;DocumentResponse&gt;</span><button class="copy-btn" type="button">Copy</button></div><pre><code>{
+  "success": true,
+  "status": 200,
+  "message": "Document retrieved successfully.",
+  "data": {
+    "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+    "filename": "acmecloud-architecture-guide.pdf",
+    "contentType": "application/pdf",
+    "fileExtension": "pdf",
+    "fileSize": 48120,
+    "checksumSha256": "e3b0c442...",
+    "chunkCount": 6,
+    "status": "INDEXED",
+    "metadata": { "department": "platform" },
+    "errorMessage": null,
+    "createdAt": "2026-12-31T22:00:00Z",
+    "updatedAt": "2026-12-31T22:00:02Z"
+  },
+  "path": "/docmind/api/v1/documents/3fa85f64-5717-4562-b3fc-2c963f66afa6",
+  "traceId": "623bdc8e-2855-48fc-a99b-20e98d9e16c2",
+  "timestamp": "2026-12-31T22:00:02Z"
 }</code></pre></div></div>
               <div class="tab-panel" data-panel="err"><p class="ep-desc"><code>400 BAD_REQUEST</code> (invalid UUID) · <code>404 RESOURCE_NOT_FOUND</code></p></div>
             </div>
@@ -784,15 +820,23 @@ http://localhost:8081/docmind/api/v1/v3/api-docs</code></pre>
                 <button class="tab-btn" data-tab="err" type="button">Errors</button>
               </div>
               <div class="tab-panel active" data-panel="curl"><div class="code-block"><div class="code-header"><span>cURL</span><button class="copy-btn" type="button">Copy</button></div><pre><code>curl "http://localhost:8081/docmind/api/v1/documents/$DOC_ID/chunks?page=0&amp;size=20"</code></pre></div></div>
-              <div class="tab-panel" data-panel="res"><div class="code-block"><div class="code-header"><span>application/json · 200 OK</span><button class="copy-btn" type="button">Copy</button></div><pre><code>{
-  "content": [{
-    "chunkId": "9a8b7c6d-1234-4567-8901-abcdefabcdef",
-    "documentId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-    "chunkIndex": 0,
-    "content": "AcmeCloud deploys across us-east-1 and eu-central-1...",
-    "metadata": { "documentId": "3fa85f64-...", "filename": "acmecloud-architecture-guide.pdf", "chunkIndex": 0 }
-  }],
-  "page": 0, "size": 20, "totalElements": 6, "totalPages": 1, "first": true, "last": true
+              <div class="tab-panel" data-panel="res"><div class="code-block"><div class="code-header"><span>application/json · 200 OK · ApiResponse&lt;PageResponse&lt;DocumentChunkResponse&gt;&gt;</span><button class="copy-btn" type="button">Copy</button></div><pre><code>{
+  "success": true,
+  "status": 200,
+  "message": "Document chunks retrieved successfully.",
+  "data": {
+    "content": [{
+      "chunkId": "9a8b7c6d-1234-4567-8901-abcdefabcdef",
+      "documentId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "chunkIndex": 0,
+      "content": "AcmeCloud deploys across us-east-1 and eu-central-1...",
+      "metadata": { "documentId": "3fa85f64-...", "filename": "acmecloud-architecture-guide.pdf", "chunkIndex": 0 }
+    }],
+    "page": 0, "size": 20, "totalElements": 6, "totalPages": 1, "first": true, "last": true
+  },
+  "path": "/docmind/api/v1/documents/3fa85f64-5717-4562-b3fc-2c963f66afa6/chunks",
+  "traceId": "623bdc8e-2855-48fc-a99b-20e98d9e16c2",
+  "timestamp": "2026-12-31T22:00:02Z"
 }</code></pre></div></div>
               <div class="tab-panel" data-panel="err"><p class="ep-desc"><code>400</code> (bad UUID/pagination) · <code>404 RESOURCE_NOT_FOUND</code> · <code>502 VECTOR_STORE_ERROR</code></p></div>
             </div>
@@ -821,14 +865,22 @@ http://localhost:8081/docmind/api/v1/v3/api-docs</code></pre>
   "similarityThreshold": 0.2,
   "documentIds": []
 }</code></pre></div></div>
-              <div class="tab-panel" data-panel="res"><div class="code-block"><div class="code-header"><span>application/json · 200 OK</span><button class="copy-btn" type="button">Copy</button></div><pre><code>[{
-  "chunkId": "9a8b7c6d-1234-4567-8901-abcdefabcdef",
-  "documentId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-  "filename": "acmecloud-architecture-guide.pdf",
-  "content": "AcmeCloud guarantees a 99.95% monthly SLA...",
-  "score": 0.87,
-  "metadata": { "documentId": "3fa85f64-...", "chunkIndex": 1 }
-}]</code></pre></div></div>
+              <div class="tab-panel" data-panel="res"><div class="code-block"><div class="code-header"><span>application/json · 200 OK · ApiResponse&lt;List&lt;DocumentSearchResultResponse&gt;&gt;</span><button class="copy-btn" type="button">Copy</button></div><pre><code>{
+  "success": true,
+  "status": 200,
+  "message": "Semantic search completed successfully.",
+  "data": [{
+    "chunkId": "9a8b7c6d-1234-4567-8901-abcdefabcdef",
+    "documentId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+    "filename": "acmecloud-architecture-guide.pdf",
+    "content": "AcmeCloud guarantees a 99.95% monthly SLA...",
+    "score": 0.87,
+    "metadata": { "documentId": "3fa85f64-...", "chunkIndex": 1 }
+  }],
+  "path": "/docmind/api/v1/documents/search",
+  "traceId": "623bdc8e-2855-48fc-a99b-20e98d9e16c2",
+  "timestamp": "2026-12-31T22:00:02Z"
+}</code></pre></div></div>
               <div class="tab-panel" data-panel="curl"><div class="code-block"><div class="code-header"><span>cURL</span><button class="copy-btn" type="button">Copy</button></div><pre><code>curl -X POST "http://localhost:8081/docmind/api/v1/documents/search" \
   -H "Content-Type: application/json" \
   -d '{"query":"What is the AcmeCloud SLA?","topK":5,"similarityThreshold":0.0}'</code></pre></div></div>
@@ -883,12 +935,20 @@ http://localhost:8081/docmind/api/v1/v3/api-docs</code></pre>
                 <button class="tab-btn" data-tab="err" type="button">Errors</button>
               </div>
               <div class="tab-panel active" data-panel="curl"><div class="code-block"><div class="code-header"><span>cURL</span><button class="copy-btn" type="button">Copy</button></div><pre><code>curl -X POST "http://localhost:8081/docmind/api/v1/documents/$DOC_ID/reindex"</code></pre></div></div>
-              <div class="tab-panel" data-panel="res"><div class="code-block"><div class="code-header"><span>application/json · 200 OK</span><button class="copy-btn" type="button">Copy</button></div><pre><code>{
-  "documentId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-  "previousChunkCount": 6,
-  "newChunkCount": 6,
-  "status": "INDEXED",
-  "message": "Document reindexed successfully."
+              <div class="tab-panel" data-panel="res"><div class="code-block"><div class="code-header"><span>application/json · 200 OK · ApiResponse&lt;ReindexResponse&gt;</span><button class="copy-btn" type="button">Copy</button></div><pre><code>{
+  "success": true,
+  "status": 200,
+  "message": "Document reindexed successfully.",
+  "data": {
+    "documentId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+    "previousChunkCount": 6,
+    "newChunkCount": 6,
+    "status": "INDEXED",
+    "message": "Document reindexed successfully."
+  },
+  "path": "/docmind/api/v1/documents/3fa85f64-5717-4562-b3fc-2c963f66afa6/reindex",
+  "traceId": "623bdc8e-2855-48fc-a99b-20e98d9e16c2",
+  "timestamp": "2026-12-31T22:00:02Z"
 }</code></pre></div></div>
               <div class="tab-panel" data-panel="err"><p class="ep-desc"><code>400 BAD_REQUEST</code> (no existing embeddings found) · <code>404 RESOURCE_NOT_FOUND</code> · <code>500 / 502</code></p></div>
             </div>
@@ -910,11 +970,19 @@ http://localhost:8081/docmind/api/v1/v3/api-docs</code></pre>
                 <button class="tab-btn" data-tab="res" type="button">Response (200)</button>
               </div>
               <div class="tab-panel active" data-panel="curl"><div class="code-block"><div class="code-header"><span>cURL</span><button class="copy-btn" type="button">Copy</button></div><pre><code>curl -X DELETE "http://localhost:8081/docmind/api/v1/documents/$DOC_ID/embeddings"</code></pre></div></div>
-              <div class="tab-panel" data-panel="res"><div class="code-block"><div class="code-header"><span>application/json · 200 OK</span><button class="copy-btn" type="button">Copy</button></div><pre><code>{
-  "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-  "deleted": true,
+              <div class="tab-panel" data-panel="res"><div class="code-block"><div class="code-header"><span>application/json · 200 OK · ApiResponse&lt;DeleteResponse&gt;</span><button class="copy-btn" type="button">Copy</button></div><pre><code>{
+  "success": true,
+  "status": 200,
   "message": "Document embeddings deleted successfully.",
-  "embeddingsRemoved": 6
+  "data": {
+    "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+    "deleted": true,
+    "message": "Document embeddings deleted successfully.",
+    "embeddingsRemoved": 6
+  },
+  "path": "/docmind/api/v1/documents/3fa85f64-5717-4562-b3fc-2c963f66afa6/embeddings",
+  "traceId": "623bdc8e-2855-48fc-a99b-20e98d9e16c2",
+  "timestamp": "2026-12-31T22:00:02Z"
 }</code></pre></div></div>
             </div>
           </div>
@@ -935,11 +1003,19 @@ http://localhost:8081/docmind/api/v1/v3/api-docs</code></pre>
                 <button class="tab-btn" data-tab="res" type="button">Response (200)</button>
               </div>
               <div class="tab-panel active" data-panel="curl"><div class="code-block"><div class="code-header"><span>cURL</span><button class="copy-btn" type="button">Copy</button></div><pre><code>curl -X DELETE "http://localhost:8081/docmind/api/v1/documents/$DOC_ID"</code></pre></div></div>
-              <div class="tab-panel" data-panel="res"><div class="code-block"><div class="code-header"><span>application/json · 200 OK</span><button class="copy-btn" type="button">Copy</button></div><pre><code>{
-  "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-  "deleted": true,
+              <div class="tab-panel" data-panel="res"><div class="code-block"><div class="code-header"><span>application/json · 200 OK · ApiResponse&lt;DeleteResponse&gt;</span><button class="copy-btn" type="button">Copy</button></div><pre><code>{
+  "success": true,
+  "status": 200,
   "message": "Document and associated embeddings deleted successfully.",
-  "embeddingsRemoved": 6
+  "data": {
+    "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+    "deleted": true,
+    "message": "Document and associated embeddings deleted successfully.",
+    "embeddingsRemoved": 6
+  },
+  "path": "/docmind/api/v1/documents/3fa85f64-5717-4562-b3fc-2c963f66afa6",
+  "traceId": "623bdc8e-2855-48fc-a99b-20e98d9e16c2",
+  "timestamp": "2026-12-31T22:00:02Z"
 }</code></pre></div></div>
             </div>
           </div>
@@ -972,18 +1048,26 @@ http://localhost:8081/docmind/api/v1/v3/api-docs</code></pre>
   "similarityThreshold": 0.0,
   "systemPrompt": "Respond concisely with bullet points."
 }</code></pre></div></div>
-              <div class="tab-panel" data-panel="res"><div class="code-block"><div class="code-header"><span>application/json · 200 OK</span><button class="copy-btn" type="button">Copy</button></div><pre><code>{
-  "conversationId": "11111111-2222-3333-4444-555555555555",
-  "messageId": "7f8e9d0c-1a2b-3c4d-5e6f-708192a3b4c5",
-  "answer": "- Keys rotate every 90 days.\n- Critical incident SLA is 15 minutes.",
-  "model": "gpt-4o-mini",
-  "sources": [{
-    "documentId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-    "chunkId": "9a8b7c6d-1234-4567-8901-abcdefabcdef",
-    "filename": "acmecloud-security-policy.docx",
-    "snippet": "All cryptographic keys must be rotated every 90 days...",
-    "score": 0.89
-  }],
+              <div class="tab-panel" data-panel="res"><div class="code-block"><div class="code-header"><span>application/json · 200 OK · ApiResponse&lt;ChatResponse&gt;</span><button class="copy-btn" type="button">Copy</button></div><pre><code>{
+  "success": true,
+  "status": 200,
+  "message": "Answer generated successfully.",
+  "data": {
+    "conversationId": "11111111-2222-3333-4444-555555555555",
+    "messageId": "7f8e9d0c-1a2b-3c4d-5e6f-708192a3b4c5",
+    "answer": "- Keys rotate every 90 days.\n- Critical incident SLA is 15 minutes.",
+    "model": "gpt-4o-mini",
+    "sources": [{
+      "documentId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "chunkId": "9a8b7c6d-1234-4567-8901-abcdefabcdef",
+      "filename": "acmecloud-security-policy.docx",
+      "snippet": "All cryptographic keys must be rotated every 90 days...",
+      "score": 0.89
+    }],
+    "timestamp": "2026-12-31T22:05:00Z"
+  },
+  "path": "/docmind/api/v1/chat/ask",
+  "traceId": "623bdc8e-2855-48fc-a99b-20e98d9e16c2",
   "timestamp": "2026-12-31T22:05:00Z"
 }</code></pre></div></div>
               <div class="tab-panel" data-panel="curl"><div class="code-block"><div class="code-header"><span>cURL</span><button class="copy-btn" type="button">Copy</button></div><pre><code>curl -X POST "http://localhost:8081/docmind/api/v1/chat/ask" \
@@ -1065,14 +1149,22 @@ data:{"conversationId":"11111111-2222-3333-4444-555555555555","messageId":"7f8e9
                 <button class="tab-btn" data-tab="err" type="button">Errors</button>
               </div>
               <div class="tab-panel active" data-panel="curl"><div class="code-block"><div class="code-header"><span>cURL</span><button class="copy-btn" type="button">Copy</button></div><pre><code>curl "http://localhost:8081/docmind/api/v1/chat/conversations?page=0&amp;size=20"</code></pre></div></div>
-              <div class="tab-panel" data-panel="res"><div class="code-block"><div class="code-header"><span>application/json · 200 OK</span><button class="copy-btn" type="button">Copy</button></div><pre><code>{
-  "content": [{
-    "conversationId": "11111111-2222-3333-4444-555555555555",
-    "titlePreview": "What is the key rotation policy and incident response SLA?",
-    "messageCount": 2,
-    "lastMessageAt": "2026-12-31T22:05:00Z"
-  }],
-  "page": 0, "size": 20, "totalElements": 1, "totalPages": 1, "first": true, "last": true
+              <div class="tab-panel" data-panel="res"><div class="code-block"><div class="code-header"><span>application/json · 200 OK · ApiResponse&lt;PageResponse&lt;ConversationSummaryResponse&gt;&gt;</span><button class="copy-btn" type="button">Copy</button></div><pre><code>{
+  "success": true,
+  "status": 200,
+  "message": "Conversations retrieved successfully.",
+  "data": {
+    "content": [{
+      "conversationId": "11111111-2222-3333-4444-555555555555",
+      "titlePreview": "What is the key rotation policy and incident response SLA?",
+      "messageCount": 2,
+      "lastMessageAt": "2026-12-31T22:05:00Z"
+    }],
+    "page": 0, "size": 20, "totalElements": 1, "totalPages": 1, "first": true, "last": true
+  },
+  "path": "/docmind/api/v1/chat/conversations",
+  "traceId": "623bdc8e-2855-48fc-a99b-20e98d9e16c2",
+  "timestamp": "2026-12-31T22:05:00Z"
 }</code></pre></div></div>
               <div class="tab-panel" data-panel="err"><p class="ep-desc"><code>400 VALIDATION_FAILED</code> (e.g. <code>size=101</code> or <code>page=-1</code>)</p></div>
             </div>
@@ -1292,22 +1384,25 @@ data:{"conversationId":"11111111-2222-3333-4444-555555555555","messageId":"7f8e9
           <div class="section-header">
             <div class="section-kicker">Consistent Contracts</div>
             <h2>Error Handling &amp; <code>ErrorCode</code> Matrix</h2>
-            <p class="section-desc">Every failure returns a unified <code>ApiErrorResponse</code> JSON payload with an echoed or generated <code>X-Trace-Id</code> header matching <code>^[a-zA-Z0-9._-]{1,64}$</code>.</p>
+            <p class="section-desc">All 15 JSON endpoints and every error response share one unified <code>ApiResponse&lt;T&gt;</code> envelope (nested <code>ApiError</code> on failure) with an echoed or generated <code>X-Trace-Id</code> header matching <code>^[a-zA-Z0-9._-]{1,64}$</code> via <code>TraceIdFilter</code>. <code>POST /chat/stream</code> intentionally bypasses the envelope because it streams raw <code>text/event-stream</code> frames.</p>
           </div>
 
           <div class="code-block">
-            <div class="code-header"><span>ApiErrorResponse Example (400 VALIDATION_FAILED)</span><button class="copy-btn" type="button">Copy</button></div>
+            <div class="code-header"><span>ApiResponse&lt;Void&gt; Error Example (400 VALIDATION_FAILED)</span><button class="copy-btn" type="button">Copy</button></div>
             <pre><code>{
-  "timestamp": "2026-12-31T22:10:00Z",
+  "success": false,
   "status": 400,
-  "error": "Bad Request",
-  "errorCode": "VALIDATION_FAILED",
   "message": "Request validation failed.",
+  "error": {
+    "error": "Bad Request",
+    "errorCode": "VALIDATION_FAILED",
+    "fieldErrors": [
+      { "field": "message", "rejectedValue": "", "message": "must not be blank" }
+    ]
+  },
   "path": "/docmind/api/v1/chat/ask",
   "traceId": "8f2b5a1e-9c3d-4e7f-8a1b-2c3d4e5f6a7b",
-  "fieldErrors": [
-    { "field": "message", "rejectedValue": "", "message": "must not be blank" }
-  ]
+  "timestamp": "2026-12-31T22:10:00Z"
 }</code></pre>
           </div>
 
@@ -1370,7 +1465,7 @@ data:{"conversationId":"11111111-2222-3333-4444-555555555555","messageId":"7f8e9
                 <li><code>DocMind-Document-Management.postman_collection.json</code></li>
                 <li><code>DocMind-AI-Chat-RAG.postman_collection.json</code></li>
               </ul>
-              <p style="margin-top:8px; font-size:12.5px;">Collection test scripts automatically verify status codes, <code>traceId</code> on errors, and save <code>documentId</code> / <code>conversationId</code> variables for chained requests.</p>
+              <p style="margin-top:8px; font-size:12.5px;">Collection test scripts automatically verify HTTP status codes, the unified <code>ApiResponse&lt;T&gt;</code> envelope (<code>success</code>, <code>data</code>, <code>error.errorCode</code>, <code>traceId</code>), and save <code>documentId</code> / <code>conversationId</code> variables for chained requests.</p>
             </div>
           </div>
 

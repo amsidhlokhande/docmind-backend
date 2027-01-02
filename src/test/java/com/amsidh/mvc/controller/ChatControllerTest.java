@@ -75,12 +75,18 @@ class ChatControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"message\":\"Where are vectors stored?\"}"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.conversationId").value(conversationId.toString()))
-                .andExpect(jsonPath("$.messageId").value(messageId.toString()))
-                .andExpect(jsonPath("$.answer").value("DocMind stores vectors in pgvector."))
-                .andExpect(jsonPath("$.model").value("gpt-4o-mini"))
-                .andExpect(jsonPath("$.sources", hasSize(1)))
-                .andExpect(jsonPath("$.sources[0].filename").value("architecture.pdf"));
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.status").value(200))
+                .andExpect(jsonPath("$.message").exists())
+                .andExpect(jsonPath("$.path").value("/chat/ask"))
+                .andExpect(jsonPath("$.traceId").exists())
+                .andExpect(jsonPath("$.timestamp").exists())
+                .andExpect(jsonPath("$.data.conversationId").value(conversationId.toString()))
+                .andExpect(jsonPath("$.data.messageId").value(messageId.toString()))
+                .andExpect(jsonPath("$.data.answer").value("DocMind stores vectors in pgvector."))
+                .andExpect(jsonPath("$.data.model").value("gpt-4o-mini"))
+                .andExpect(jsonPath("$.data.sources", hasSize(1)))
+                .andExpect(jsonPath("$.data.sources[0].filename").value("architecture.pdf"));
     }
 
     @Test
@@ -90,10 +96,12 @@ class ChatControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"message\":\"   \"}"))
                 .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.success").value(false))
                 .andExpect(jsonPath("$.status").value(400))
-                .andExpect(jsonPath("$.errorCode").value("VALIDATION_FAILED"))
-                .andExpect(jsonPath("$.fieldErrors", hasSize(1)))
-                .andExpect(jsonPath("$.fieldErrors[0].field").value("message"));
+                .andExpect(jsonPath("$.data").doesNotExist())
+                .andExpect(jsonPath("$.error.errorCode").value("VALIDATION_FAILED"))
+                .andExpect(jsonPath("$.error.fieldErrors", hasSize(1)))
+                .andExpect(jsonPath("$.error.fieldErrors[0].field").value("message"));
     }
 
     @Test
@@ -115,9 +123,11 @@ class ChatControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"message\":\"Say hello\"}"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.conversationId").value(conversationId.toString()))
-                .andExpect(jsonPath("$.answer").value("Hello from direct chat!"))
-                .andExpect(jsonPath("$.sources", hasSize(0)));
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.status").value(200))
+                .andExpect(jsonPath("$.data.conversationId").value(conversationId.toString()))
+                .andExpect(jsonPath("$.data.answer").value("Hello from direct chat!"))
+                .andExpect(jsonPath("$.data.sources", hasSize(0)));
     }
 
     @Test
@@ -175,9 +185,11 @@ class ChatControllerTest {
                         .param("page", "0")
                         .param("size", "20"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.content", hasSize(1)))
-                .andExpect(jsonPath("$.content[0].conversationId").value(conversationId.toString()))
-                .andExpect(jsonPath("$.content[0].messageCount").value(4));
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.status").value(200))
+                .andExpect(jsonPath("$.data.content", hasSize(1)))
+                .andExpect(jsonPath("$.data.content[0].conversationId").value(conversationId.toString()))
+                .andExpect(jsonPath("$.data.content[0].messageCount").value(4));
     }
 
     @Test
@@ -187,11 +199,13 @@ class ChatControllerTest {
                         .param("page", "0")
                         .param("size", "101"))
                 .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.success").value(false))
                 .andExpect(jsonPath("$.status").value(400))
-                .andExpect(jsonPath("$.errorCode").value("VALIDATION_FAILED"))
+                .andExpect(jsonPath("$.data").doesNotExist())
+                .andExpect(jsonPath("$.error.errorCode").value("VALIDATION_FAILED"))
                 .andExpect(jsonPath("$.path").value("/chat/conversations"))
                 .andExpect(jsonPath("$.traceId").exists())
-                .andExpect(jsonPath("$.fieldErrors", hasSize(1)));
+                .andExpect(jsonPath("$.error.fieldErrors", hasSize(1)));
     }
 
     @Test
@@ -211,9 +225,11 @@ class ChatControllerTest {
 
         mockMvc.perform(get("/chat/conversations/{id}", conversationId))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(1)))
-                .andExpect(jsonPath("$[0].role").value("USER"))
-                .andExpect(jsonPath("$[0].content").value("Hello"));
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.status").value(200))
+                .andExpect(jsonPath("$.data", hasSize(1)))
+                .andExpect(jsonPath("$.data[0].role").value("USER"))
+                .andExpect(jsonPath("$.data[0].content").value("Hello"));
     }
 
     @Test
@@ -225,7 +241,10 @@ class ChatControllerTest {
 
         mockMvc.perform(get("/chat/conversations/{id}", conversationId))
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.errorCode").value("RESOURCE_NOT_FOUND"));
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.data").doesNotExist())
+                .andExpect(jsonPath("$.error.errorCode").value("RESOURCE_NOT_FOUND"));
     }
 
     @Test
@@ -242,8 +261,10 @@ class ChatControllerTest {
 
         mockMvc.perform(delete("/chat/conversations/{id}", conversationId))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(conversationId.toString()))
-                .andExpect(jsonPath("$.deleted").value(true));
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.status").value(200))
+                .andExpect(jsonPath("$.data.id").value(conversationId.toString()))
+                .andExpect(jsonPath("$.data.deleted").value(true));
     }
 
     @Test
@@ -255,6 +276,9 @@ class ChatControllerTest {
 
         mockMvc.perform(delete("/chat/conversations/{id}", conversationId))
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.errorCode").value("RESOURCE_NOT_FOUND"));
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.data").doesNotExist())
+                .andExpect(jsonPath("$.error.errorCode").value("RESOURCE_NOT_FOUND"));
     }
 }

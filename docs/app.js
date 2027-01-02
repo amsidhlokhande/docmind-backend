@@ -438,21 +438,29 @@ data:{"errorCode":"AI_SERVICE_ERROR","message":"The AI service failed to process
       title: "6. Persist Conversation & Return Cited Response",
       desc: "Outside the external LLM call (no DB connection held during inference), ChatServiceImpl persists both USER and ASSISTANT rows into chat_messages (using Schedulers.boundedElastic() for SSE completion) with serialized JSON SourceCitation[]. The client receives the final answer alongside exact traceable sources.",
       meta: ["chat_messages table", "Jackson 3 JSON", "Verifiable SourceCitation[]"],
-      exampleLabel: "Final HTTP 200 Response (POST /chat/ask)",
+      exampleLabel: "Final HTTP 200 Response — ApiResponse<ChatResponse>",
       example: `{
-  "conversationId": "8f3a1c90-4b2e-4f10-9c77-1e2a3b4c5d6e",
-  "messageId": "7f8e9d0c-1234-4abc-8def-9876543210ab",
-  "answer": "- **SLA Target:** 99.95% availability\\n- **Deployment Regions:** us-east-1, eu-central-1, and ap-south-1.",
-  "model": "llama3.2",
-  "sources": [
-    {
-      "documentId": "a4d2c7e1-9b30-4f5a-8e12-34567890abcd",
-      "chunkId": "c1f8b2d0-...",
-      "filename": "acmecloud-architecture-guide.pdf",
-      "snippet": "AcmeCloud targets 99.95% SLA across us-east-1, eu-central-1, ap-south-1...",
-      "score": 0.91
-    }
-  ],
+  "success": true,
+  "status": 200,
+  "message": "Answer generated successfully.",
+  "data": {
+    "conversationId": "8f3a1c90-4b2e-4f10-9c77-1e2a3b4c5d6e",
+    "messageId": "7f8e9d0c-1234-4abc-8def-9876543210ab",
+    "answer": "- **SLA Target:** 99.95% availability\\n- **Deployment Regions:** us-east-1, eu-central-1, and ap-south-1.",
+    "model": "llama3.2",
+    "sources": [
+      {
+        "documentId": "a4d2c7e1-9b30-4f5a-8e12-34567890abcd",
+        "chunkId": "c1f8b2d0-...",
+        "filename": "acmecloud-architecture-guide.pdf",
+        "snippet": "AcmeCloud targets 99.95% SLA across us-east-1, eu-central-1, ap-south-1...",
+        "score": 0.91
+      }
+    ],
+    "timestamp": "2027-01-02T11:30:14Z"
+  },
+  "path": "/docmind/api/v1/chat/ask",
+  "traceId": "623bdc8e-2855-48fc-a99b-20e98d9e16c2",
   "timestamp": "2027-01-02T11:30:14Z"
 }`
     }

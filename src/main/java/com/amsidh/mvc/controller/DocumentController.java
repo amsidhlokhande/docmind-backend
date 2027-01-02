@@ -1,6 +1,6 @@
 package com.amsidh.mvc.controller;
 
-import com.amsidh.mvc.dto.common.ApiErrorResponse;
+import com.amsidh.mvc.dto.common.ApiResponse;
 import com.amsidh.mvc.dto.common.DeleteResponse;
 import com.amsidh.mvc.dto.common.PageResponse;
 import com.amsidh.mvc.dto.document.DocumentChunkResponse;
@@ -10,16 +10,14 @@ import com.amsidh.mvc.dto.document.DocumentSearchRequest;
 import com.amsidh.mvc.dto.document.DocumentSearchResultResponse;
 import com.amsidh.mvc.dto.document.DocumentUploadResponse;
 import com.amsidh.mvc.dto.document.ReindexResponse;
+import com.amsidh.mvc.entity.DocumentStatus;
 import com.amsidh.mvc.exception.DocMindException;
 import com.amsidh.mvc.exception.ErrorCode;
-import com.amsidh.mvc.entity.DocumentStatus;
 import com.amsidh.mvc.service.DocumentService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -54,6 +52,7 @@ import java.util.UUID;
 
 /**
  * REST controller for uploading, inspecting, searching, reindexing, and deleting RAG documents.
+ * Every endpoint wraps its payload in the unified {@link ApiResponse} envelope.
  */
 @Slf4j
 @Validated
@@ -80,22 +79,21 @@ public class DocumentController {
                     + "and indexes embeddings into pgvector."
     )
     @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Document uploaded and indexed successfully",
-                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = DocumentUploadResponse.class))),
-            @ApiResponse(responseCode = "400", description = "Invalid file, filename, or metadata JSON",
-                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiErrorResponse.class))),
-            @ApiResponse(responseCode = "409", description = "Duplicate document detected by SHA-256 checksum",
-                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiErrorResponse.class))),
-            @ApiResponse(responseCode = "413", description = "File size exceeds maximum limit (25 MB)",
-                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiErrorResponse.class))),
-            @ApiResponse(responseCode = "415", description = "Unsupported file type or mismatched content type",
-                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiErrorResponse.class))),
-            @ApiResponse(responseCode = "500", description = "Document parsing or internal server error",
-                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiErrorResponse.class))),
-            @ApiResponse(responseCode = "502", description = "Vector store or embedding service failure",
-                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiErrorResponse.class)))
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "201", description = "Document uploaded and indexed successfully"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "Invalid file, filename, or metadata JSON",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiResponse.class))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "409", description = "Duplicate document detected by SHA-256 checksum",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiResponse.class))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "413", description = "File size exceeds maximum limit (25 MB)",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiResponse.class))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "415", description = "Unsupported file type or mismatched content type",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiResponse.class))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "500", description = "Document parsing or internal server error",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiResponse.class))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "502", description = "Vector store or embedding service failure",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiResponse.class)))
     })
-    public ResponseEntity<DocumentUploadResponse> uploadDocument(
+    public ResponseEntity<ApiResponse<DocumentUploadResponse>> uploadDocument(
             @Parameter(description = "Document file to ingest (pdf, docx, txt, md, csv; max 25 MB)", required = true)
             @RequestPart("file") MultipartFile file,
             @Parameter(description = "Optional custom metadata as a JSON object string", example = "{\"department\":\"engineering\",\"year\":2026}")
@@ -103,7 +101,8 @@ public class DocumentController {
     ) {
         Map<String, Object> customMetadata = parseMetadataJson(metadataJson);
         DocumentUploadResponse response = documentService.uploadDocument(file, customMetadata);
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.created(response, "Document uploaded and indexed successfully."));
     }
 
     @PostMapping(value = "/batch", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -113,28 +112,27 @@ public class DocumentController {
                     + "duplicate detection, parsing, chunking, and pgvector indexing. Fails fast on the first invalid or failing file."
     )
     @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "All documents uploaded and indexed successfully",
-                    content = @Content(mediaType = "application/json",
-                            array = @ArraySchema(schema = @Schema(implementation = DocumentUploadResponse.class)))),
-            @ApiResponse(responseCode = "400", description = "Invalid batch size or file",
-                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiErrorResponse.class))),
-            @ApiResponse(responseCode = "409", description = "Duplicate document detected",
-                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiErrorResponse.class))),
-            @ApiResponse(responseCode = "413", description = "A file exceeds maximum limit (25 MB)",
-                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiErrorResponse.class))),
-            @ApiResponse(responseCode = "415", description = "Unsupported or spoofed file type",
-                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiErrorResponse.class))),
-            @ApiResponse(responseCode = "500", description = "Document parsing or internal server error",
-                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiErrorResponse.class))),
-            @ApiResponse(responseCode = "502", description = "Vector store or embedding service failure",
-                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiErrorResponse.class)))
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "201", description = "All documents uploaded and indexed successfully"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "Invalid batch size or file",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiResponse.class))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "409", description = "Duplicate document detected",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiResponse.class))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "413", description = "A file exceeds maximum limit (25 MB)",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiResponse.class))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "415", description = "Unsupported or spoofed file type",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiResponse.class))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "500", description = "Document parsing or internal server error",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiResponse.class))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "502", description = "Vector store or embedding service failure",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiResponse.class)))
     })
-    public ResponseEntity<List<DocumentUploadResponse>> uploadDocumentsBatch(
+    public ResponseEntity<ApiResponse<List<DocumentUploadResponse>>> uploadDocumentsBatch(
             @Parameter(description = "Documents to ingest (max 10 files)", required = true)
             @RequestPart("files") List<MultipartFile> files
     ) {
         List<DocumentUploadResponse> responses = documentService.uploadDocuments(files);
-        return ResponseEntity.status(HttpStatus.CREATED).body(responses);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.created(responses, "Documents uploaded and indexed successfully."));
     }
 
     @GetMapping
@@ -144,14 +142,13 @@ public class DocumentController {
                     + "content type, and case-insensitive filename search filters."
     )
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Documents retrieved successfully",
-                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = PageResponse.class))),
-            @ApiResponse(responseCode = "400", description = "Invalid pagination, sort, or filter parameters",
-                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiErrorResponse.class))),
-            @ApiResponse(responseCode = "500", description = "Internal server error",
-                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiErrorResponse.class)))
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Documents retrieved successfully"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "Invalid pagination, sort, or filter parameters",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiResponse.class))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "500", description = "Internal server error",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiResponse.class)))
     })
-    public ResponseEntity<PageResponse<DocumentResponse>> listDocuments(
+    public ResponseEntity<ApiResponse<PageResponse<DocumentResponse>>> listDocuments(
             @Parameter(description = "Zero-based page index", example = "0")
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @Parameter(description = "Page size (1 to 100)", example = "20")
@@ -167,7 +164,9 @@ public class DocumentController {
             @Parameter(description = "Optional case-insensitive filename search term", example = "architecture")
             @RequestParam(required = false) String search
     ) {
-        return ResponseEntity.ok(documentService.listDocuments(page, size, sortBy, sortDir, status, contentType, search));
+        PageResponse<DocumentResponse> result =
+                documentService.listDocuments(page, size, sortBy, sortDir, status, contentType, search);
+        return ResponseEntity.ok(ApiResponse.ok(result, "Documents retrieved successfully."));
     }
 
     @GetMapping("/{documentId}")
@@ -176,20 +175,19 @@ public class DocumentController {
             description = "Retrieves metadata, status, checksum, and chunk count for a specific document."
     )
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Document found",
-                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = DocumentResponse.class))),
-            @ApiResponse(responseCode = "400", description = "Invalid UUID format",
-                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiErrorResponse.class))),
-            @ApiResponse(responseCode = "404", description = "Document not found",
-                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiErrorResponse.class))),
-            @ApiResponse(responseCode = "500", description = "Internal server error",
-                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiErrorResponse.class)))
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Document found"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "Invalid UUID format",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiResponse.class))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "Document not found",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiResponse.class))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "500", description = "Internal server error",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiResponse.class)))
     })
-    public ResponseEntity<DocumentResponse> getDocument(
+    public ResponseEntity<ApiResponse<DocumentResponse>> getDocument(
             @Parameter(description = "Document UUID", required = true)
             @PathVariable UUID documentId
     ) {
-        return ResponseEntity.ok(documentService.getDocument(documentId));
+        return ResponseEntity.ok(ApiResponse.ok(documentService.getDocument(documentId), "Document retrieved successfully."));
     }
 
     @GetMapping("/{documentId}/chunks")
@@ -198,16 +196,15 @@ public class DocumentController {
             description = "Inspects paginated text chunks and associated JSON metadata stored in pgvector for a document."
     )
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Chunks retrieved successfully",
-                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = PageResponse.class))),
-            @ApiResponse(responseCode = "400", description = "Invalid UUID or pagination parameters",
-                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiErrorResponse.class))),
-            @ApiResponse(responseCode = "404", description = "Document not found",
-                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiErrorResponse.class))),
-            @ApiResponse(responseCode = "502", description = "Vector store query failure",
-                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiErrorResponse.class)))
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Chunks retrieved successfully"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "Invalid UUID or pagination parameters",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiResponse.class))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "Document not found",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiResponse.class))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "502", description = "Vector store query failure",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiResponse.class)))
     })
-    public ResponseEntity<PageResponse<DocumentChunkResponse>> getDocumentChunks(
+    public ResponseEntity<ApiResponse<PageResponse<DocumentChunkResponse>>> getDocumentChunks(
             @Parameter(description = "Document UUID", required = true)
             @PathVariable UUID documentId,
             @Parameter(description = "Zero-based page index", example = "0")
@@ -215,7 +212,8 @@ public class DocumentController {
             @Parameter(description = "Page size (1 to 100)", example = "20")
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size
     ) {
-        return ResponseEntity.ok(documentService.getDocumentChunks(documentId, page, size));
+        PageResponse<DocumentChunkResponse> result = documentService.getDocumentChunks(documentId, page, size);
+        return ResponseEntity.ok(ApiResponse.ok(result, "Document chunks retrieved successfully."));
     }
 
     @PostMapping("/search")
@@ -225,20 +223,18 @@ public class DocumentController {
                     + "similarity threshold, and optional document ID allowlist filter."
     )
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Search completed successfully",
-                    content = @Content(mediaType = "application/json",
-                            array = @ArraySchema(schema = @Schema(implementation = DocumentSearchResultResponse.class)))),
-            @ApiResponse(responseCode = "400", description = "Invalid search request payload",
-                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiErrorResponse.class))),
-            @ApiResponse(responseCode = "500", description = "Internal server error",
-                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiErrorResponse.class))),
-            @ApiResponse(responseCode = "502", description = "Vector store search failure",
-                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiErrorResponse.class)))
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Search completed successfully"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "Invalid search request payload",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiResponse.class))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "500", description = "Internal server error",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiResponse.class))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "502", description = "Vector store search failure",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiResponse.class)))
     })
-    public ResponseEntity<List<DocumentSearchResultResponse>> searchDocuments(
+    public ResponseEntity<ApiResponse<List<DocumentSearchResultResponse>>> searchDocuments(
             @Valid @RequestBody DocumentSearchRequest request
     ) {
-        return ResponseEntity.ok(documentService.searchDocuments(request));
+        return ResponseEntity.ok(ApiResponse.ok(documentService.searchDocuments(request), "Semantic search completed successfully."));
     }
 
     @PatchMapping("/{documentId}/metadata")
@@ -248,21 +244,21 @@ public class DocumentController {
                     + "Reserved system keys (documentId, filename, contentType, fileExtension, chunkIndex, uploadedAt) cannot be overwritten."
     )
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Metadata updated and synchronized",
-                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = DocumentResponse.class))),
-            @ApiResponse(responseCode = "400", description = "Invalid metadata payload or reserved key attempted",
-                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiErrorResponse.class))),
-            @ApiResponse(responseCode = "404", description = "Document not found",
-                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiErrorResponse.class))),
-            @ApiResponse(responseCode = "502", description = "Vector store metadata sync failure",
-                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiErrorResponse.class)))
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Metadata updated and synchronized"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "Invalid metadata payload or reserved key attempted",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiResponse.class))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "Document not found",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiResponse.class))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "502", description = "Vector store metadata sync failure",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiResponse.class)))
     })
-    public ResponseEntity<DocumentResponse> updateDocumentMetadata(
+    public ResponseEntity<ApiResponse<DocumentResponse>> updateDocumentMetadata(
             @Parameter(description = "Document UUID", required = true)
             @PathVariable UUID documentId,
             @Valid @RequestBody DocumentMetadataUpdateRequest request
     ) {
-        return ResponseEntity.ok(documentService.updateDocumentMetadata(documentId, request));
+        DocumentResponse response = documentService.updateDocumentMetadata(documentId, request);
+        return ResponseEntity.ok(ApiResponse.ok(response, "Document metadata updated successfully."));
     }
 
     @PostMapping("/{documentId}/reindex")
@@ -272,22 +268,22 @@ public class DocumentController {
                     + "generates fresh embeddings, swaps old chunks out safely, and updates chunkCount."
     )
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Document reindexed successfully",
-                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ReindexResponse.class))),
-            @ApiResponse(responseCode = "400", description = "No existing embeddings found to reindex",
-                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiErrorResponse.class))),
-            @ApiResponse(responseCode = "404", description = "Document not found",
-                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiErrorResponse.class))),
-            @ApiResponse(responseCode = "500", description = "Document processing failure",
-                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiErrorResponse.class))),
-            @ApiResponse(responseCode = "502", description = "Vector store or embedding service failure",
-                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiErrorResponse.class)))
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Document reindexed successfully"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "No existing embeddings found to reindex",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiResponse.class))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "Document not found",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiResponse.class))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "500", description = "Document processing failure",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiResponse.class))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "502", description = "Vector store or embedding service failure",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiResponse.class)))
     })
-    public ResponseEntity<ReindexResponse> reindexDocument(
+    public ResponseEntity<ApiResponse<ReindexResponse>> reindexDocument(
             @Parameter(description = "Document UUID", required = true)
             @PathVariable UUID documentId
     ) {
-        return ResponseEntity.ok(documentService.reindexDocument(documentId));
+        ReindexResponse response = documentService.reindexDocument(documentId);
+        return ResponseEntity.ok(ApiResponse.ok(response, "Document reindexed successfully."));
     }
 
     @DeleteMapping("/{documentId}/embeddings")
@@ -296,20 +292,20 @@ public class DocumentController {
             description = "Removes all pgvector embeddings associated with the document while retaining the document metadata record (resets chunkCount to 0)."
     )
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Embeddings deleted successfully",
-                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = DeleteResponse.class))),
-            @ApiResponse(responseCode = "400", description = "Invalid UUID format",
-                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiErrorResponse.class))),
-            @ApiResponse(responseCode = "404", description = "Document not found",
-                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiErrorResponse.class))),
-            @ApiResponse(responseCode = "502", description = "Vector store deletion failure",
-                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiErrorResponse.class)))
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Embeddings deleted successfully"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "Invalid UUID format",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiResponse.class))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "Document not found",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiResponse.class))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "502", description = "Vector store deletion failure",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiResponse.class)))
     })
-    public ResponseEntity<DeleteResponse> deleteDocumentEmbeddings(
+    public ResponseEntity<ApiResponse<DeleteResponse>> deleteDocumentEmbeddings(
             @Parameter(description = "Document UUID", required = true)
             @PathVariable UUID documentId
     ) {
-        return ResponseEntity.ok(documentService.deleteDocumentEmbeddings(documentId));
+        DeleteResponse response = documentService.deleteDocumentEmbeddings(documentId);
+        return ResponseEntity.ok(ApiResponse.ok(response, "Document embeddings deleted successfully."));
     }
 
     @DeleteMapping("/{documentId}")
@@ -318,20 +314,20 @@ public class DocumentController {
             description = "Atomically deletes all associated pgvector embeddings and the document record from PostgreSQL."
     )
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Document and embeddings deleted successfully",
-                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = DeleteResponse.class))),
-            @ApiResponse(responseCode = "400", description = "Invalid UUID format",
-                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiErrorResponse.class))),
-            @ApiResponse(responseCode = "404", description = "Document not found",
-                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiErrorResponse.class))),
-            @ApiResponse(responseCode = "502", description = "Vector store deletion failure",
-                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiErrorResponse.class)))
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Document and embeddings deleted successfully"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "Invalid UUID format",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiResponse.class))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "Document not found",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiResponse.class))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "502", description = "Vector store deletion failure",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiResponse.class)))
     })
-    public ResponseEntity<DeleteResponse> deleteDocument(
+    public ResponseEntity<ApiResponse<DeleteResponse>> deleteDocument(
             @Parameter(description = "Document UUID", required = true)
             @PathVariable UUID documentId
     ) {
-        return ResponseEntity.ok(documentService.deleteDocument(documentId));
+        DeleteResponse response = documentService.deleteDocument(documentId);
+        return ResponseEntity.ok(ApiResponse.ok(response, "Document deleted successfully."));
     }
 
     private Map<String, Object> parseMetadataJson(String metadataJson) {

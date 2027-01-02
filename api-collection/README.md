@@ -68,7 +68,9 @@ Postman stores relative `src` references (`data/acmecloud-*`) inside the multipa
 4. **Cleanup & Negative Tests**
    - `Document Management → 09 - Delete Document Embeddings Only`
    - `Document Management → 10 - Delete Document & Embeddings`
-   - Run both `Negative & Edge-Case Tests` folders to verify `400` and `404` `ApiErrorResponse` payloads and `X-Trace-Id` propagation.
+   - Run both `Negative & Edge-Case Tests` folders to verify `400` and `404` `ApiResponse<Void>` error payloads (nested `error.errorCode`, `error.fieldErrors`, `success: false`) and `X-Trace-Id` propagation.
+
+> **Unified Response Envelope (`ApiResponse<T>`):** All 15 JSON endpoints wrap their payload in `{ success, status, message, data, path, traceId, timestamp }` on success, or `{ success: false, status, message, error: { error, errorCode, fieldErrors }, path, traceId, timestamp }` on error. `POST /chat/stream` intentionally streams raw Server-Sent Events (`text/event-stream`).
 
 ---
 

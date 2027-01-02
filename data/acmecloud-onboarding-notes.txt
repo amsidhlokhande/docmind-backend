@@ -54,7 +54,7 @@ PostgreSQL 17 rejects. `DocMindBackend.java` automatically normalizes this to
 5. Incident Escalation Steps
 ----------------------------
 Step 1 - Triage (0-5 minutes):
-  Check `/actuator/health`, `X-Trace-Id` in `ApiErrorResponse`, and recent deployments.
+  Check `/actuator/health`, `X-Trace-Id` in `ApiResponse`, and recent deployments.
   Verify OpenAI embedding/chat API reachability and PostgreSQL connection pool health.
 
 Step 2 - Declare & Notify (5-15 minutes):
@@ -78,5 +78,5 @@ Step 4 - Post-Incident Review (within 48 hours):
 - Use parameterized SQL exclusively for any `JdbcTemplate` queries against `vector_store`.
 - Never hold `@Transactional` locks across external OpenAI or VectorStore network calls.
 - Always document new REST endpoints with `@Tag`, `@Operation`, `@Parameter`, and
-  `@ApiResponses` referencing `ApiErrorResponse`.
+  `@ApiResponses` referencing `ApiResponse` (with nested `ApiError` on failure).
 - Every new endpoint requires corresponding `@WebMvcTest` coverage in `src/test/`.
